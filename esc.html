@@ -38,8 +38,9 @@
           <tbody>
             <tr><td>Model</td><td>Flycolor Raptor Pro 30A (2–4S)</td><td class="note">Two of them, one per motor</td></tr>
             <tr><td>Layout / MCU</td><td class="mono">A-H-30</td><td class="note">Shown by esc-configurator</td></tr>
-            <tr><td>Firmware</td><td class="mono">BLHeli_S 16.6</td><td class="note">Ignores DSHOT commands such as "3D on" and "save", see below</td></tr>
-            <tr><td>Signal</td><td class="mono">DSHOT300 · 2000 frames/s</td><td class="note">DSHOT600 is not decoded reliably by this ESC</td></tr>
+            <tr><td>Firmware</td><td class="mono">Bluejay 0.21.0 · 24 kHz</td><td class="note">ESC 1 since 3 Dec 2026, was BLHeli_S 16.6. Reports the motor speed back (bidirectional DSHOT)</td></tr>
+            <tr><td>Signal</td><td class="mono">bidirectional DSHOT300 · 2000 frames/s</td><td class="note">DSHOT600 was not decoded reliably with BLHeli_S</td></tr>
+            <tr><td>Motor</td><td class="mono">D3530 1100 KV · 14 poles</td><td class="note">7 pole pairs: rpm = eRPM / 7</td></tr>
             <tr><td>Teensy pins</td><td class="mono">4 (ESC 1), 8 (ESC 2)</td><td class="note">Signal plus the thin ground wire to Teensy GND</td></tr>
           </tbody>
         </table>
@@ -49,26 +50,26 @@
     <section aria-labelledby="settings">
       <h2 id="settings">Settings</h2>
       <div class="prose">
-        <p>Read with esc-configurator.com on 2 Dec 2026. <span class="tag ok">ESC 1 set</span> <span class="tag wip">ESC 2 not checked yet</span></p>
+        <p>Bluejay settings of ESC 1, read with esc-configurator.com on 3 Dec 2026. <span class="tag ok">ESC 1 set</span> <span class="tag wip">ESC 2 still BLHeli_S, needs Bluejay</span></p>
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Setting</th><th>Value</th><th>Factory</th><th>Why</th></tr></thead>
+          <thead><tr><th>Setting</th><th>Value</th><th>Bluejay default</th><th>Why</th></tr></thead>
           <tbody>
             <tr><td>Motor Direction</td><td class="mono">Forward/Reverse (3D mode)</td><td class="mono">Normal</td><td class="note">Required. The firmware sends 3D values. In Normal mode reverse is read as 50–100 % forward, and forward only reaches 50 %</td></tr>
-            <tr><td>Startup Power</td><td class="mono">1.00</td><td class="mono">0.50</td><td class="note">Firmer start of the 3530 motor. 0.75 and 1.00 gave no visible difference on the bench</td></tr>
-            <tr><td>Low RPM Power Protection</td><td class="mono">off</td><td class="mono">on</td><td class="note">Limits power at low speed and causes stalling there. Do not hold a blocked motor at high throttle</td></tr>
+            <tr><td>Temperature Protection</td><td class="mono">140 °C</td><td class="mono">Disabled</td><td class="note">Protects the ESC under the long full load of a meltybrain</td></tr>
+            <tr><td>RPM Power Protection (Rampup)</td><td class="mono">Off</td><td class="mono">9×</td><td class="note"><span class="tag wip">set back to 9×</span> Off made no measurable difference, see measurements</td></tr>
+            <tr><td>Minimum / Maximum Startup Power</td><td class="mono">1010 / 1020</td><td class="mono">1010 / 1020</td><td class="note">Controls the slow start from standstill. Raise the maximum for a faster spin-up</td></tr>
+            <tr><td>Motor Timing</td><td class="mono">22.5° (MediumHigh)</td><td class="mono">22.5°</td><td class="note"></td></tr>
             <tr><td>Demag Compensation</td><td class="mono">Low</td><td class="mono">Low</td><td class="note">Next to try (High) if the motor desyncs under load</td></tr>
-            <tr><td>Motor Timing</td><td class="mono">Medium</td><td class="mono">Medium</td><td class="note"></td></tr>
-            <tr><td>Brake on Stop</td><td class="mono">off</td><td class="mono">off</td><td class="note"></td></tr>
-            <tr><td>Temperature Protection</td><td class="mono">140 °C</td><td class="mono">140 °C</td><td class="note"></td></tr>
-            <tr><td>Beep / Beacon Strength</td><td class="mono">40 / 80</td><td class="mono">40 / 80</td><td class="note"></td></tr>
-            <tr><td>Beacon Delay</td><td class="mono">10 minutes</td><td class="mono">10 minutes</td><td class="note"></td></tr>
-            <tr><td>Programming by TX</td><td class="mono">on</td><td class="mono">on</td><td class="note">Only used with PWM signals, does nothing with DSHOT</td></tr>
-            <tr><td>PPM Min / Max / Center</td><td class="mono">1032 / 2000 / 1488 µs</td><td class="mono">–</td><td class="note">Only used with PWM signals</td></tr>
+            <tr><td>ESC Power Rating</td><td class="mono">2S+</td><td class="mono">2S+</td><td class="note">Right for the 3S pack</td></tr>
+            <tr><td>Force EDT arm</td><td class="mono">off</td><td class="mono">off</td><td class="note">Extended telemetry (temperature, voltage) is not used</td></tr>
+            <tr><td>Brake on Stop / Max Braking Strength</td><td class="mono">off / 255</td><td class="mono">off / 255</td><td class="note">The motor coasts down after stop</td></tr>
+            <tr><td>Beep / Beacon Strength, Beacon Delay</td><td class="mono">40 / 80, 10 minutes</td><td class="mono">40 / 80, 10 minutes</td><td class="note"></td></tr>
           </tbody>
         </table>
       </div>
+      <p class="minor">PWM frequency 24 kHz was chosen when flashing: less switching loss and a cooler ESC under long full load than 48 or 96 kHz. Low-throttle smoothness matters less for a meltybrain.</p>
     </section>
 
     <section aria-labelledby="dshot">
@@ -82,18 +83,55 @@
               <tr><td class="mono">ESC_PINS</td><td class="mono">{4, 8}</td><td class="note">The only pins in the driver's pin map</td></tr>
               <tr><td class="mono">DSHOT_SPEED</td><td class="mono">300</td><td class="note">kbit/s. With 600 the ESC misread single frames and the motor kicked at zero throttle</td></tr>
               <tr><td class="mono">DSHOT_RATE</td><td class="mono">2000</td><td class="note">Frames per second and ESC, four times the old 500</td></tr>
-              <tr><td class="mono">DSHOT_BIDIRECTIONAL</td><td class="mono">false</td><td class="note">eRPM feedback, only with Bluejay on the ESCs</td></tr>
+              <tr><td class="mono">DSHOT_BIDIRECTIONAL</td><td class="mono">true</td><td class="note">eRPM feedback. Every connected ESC must run Bluejay</td></tr>
             </tbody>
           </table>
         </div>
         <ul>
           <li><b>Throttle:</b> the loop calls <code>escs.setThrottle3D(i, -999..999)</code>. 0 sends the DSHOT stop command, because in 3D mode the value 48 already turns the motor at minimum speed.</li>
           <li><b>Watchdog:</b> if the loop stops setting a throttle for 100 ms, the driver sends stop.</li>
-          <li><b>3D mode</b> is set in esc-configurator, not by the firmware: BLHeli_S 16.6 ignores the DSHOT commands for it.</li>
-          <li><b>eRPM feedback:</b> in bidirectional mode the signal is inverted and the pin listens for the ESC's answer after each frame. The decoding is tested on a PC, not yet on an ESC.</li>
+          <li><b>3D mode</b> is set in esc-configurator, the firmware does not send DSHOT commands for it.</li>
+          <li><b>eRPM feedback:</b> the signal is inverted and the pin listens for the ESC's answer after each frame. With Bluejay every answer that arrives decodes correctly; missing answers are counted separately.</li>
         </ul>
         <p>Tested on the bench on 3 Dec 2026 with ESC 1: arming, standstill at zero, both directions, ramping, and the transmitter failsafe (stop about 1 s after switching the Pocket off). Every frame checked with the pin 21 probe had the right length, 0 bad frames in several minutes.</p>
         <p>Why a new driver: the earlier <code>teensyshot-without-host</code> library (a copy of <a href="https://github.com/jacqu/teensyshot">teensyshot</a>, last changed 2020, GPL-3.0) kept its timer running after each frame, so frames followed each other without a gap and this ESC never armed. It also blocked the loop for every frame. It is no longer used.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="measurements">
+      <h2 id="measurements">Measurements with eRPM feedback</h2>
+      <div class="prose">
+        <p>ESC 1 with Bluejay, unloaded motor on the bench, 3S pack at 11.45 V, battery connected without the smoke stopper. The monitor build logs throttle and eRPM every 5 ms after <code>t</code> is sent over USB.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Throttle (of 999)</th><th>eRPM</th><th>rpm</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">10</td><td class="mono">1 227 / 0</td><td class="mono">~175</td><td class="note">Stutter, only this low</td></tr>
+            <tr><td class="mono">20</td><td class="mono">1 820–1 890</td><td class="mono">~265</td><td class="note">Steady</td></tr>
+            <tr><td class="mono">50</td><td class="mono">~5 150</td><td class="mono">~735</td><td class="note"></td></tr>
+            <tr><td class="mono">100</td><td class="mono">~9 800</td><td class="mono">~1 400</td><td class="note"></td></tr>
+            <tr><td class="mono">160</td><td class="mono">~15 300</td><td class="mono">~2 190</td><td class="note"></td></tr>
+            <tr><td class="mono">190</td><td class="mono">~17 900</td><td class="mono">~2 560</td><td class="note">Close to 1100 KV × 11.4 V × 19 % (about 16 700 eRPM)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Throttle step</th><th>Speed reaches 90 %</th><th>Overshoot</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td>0 → 30…120, Rampup 9×</td><td class="mono">640–680 ms</td><td class="mono">1–10 %</td><td class="note">Motor starts moving after 110–140 ms</td></tr>
+            <tr><td>0 → 160…190, Rampup off</td><td class="mono">660 ms</td><td class="mono">6–14 %</td><td class="note">Same as with 9×. About 450 ms start phase at 1 200–1 900 eRPM, then 0.2 s to full speed</td></tr>
+            <tr><td>100 → 200 while running</td><td class="mono">81 ms (stick 61 ms)</td><td class="mono">2 %</td><td class="note">The motor lags the stick by about 20 ms</td></tr>
+            <tr><td>80 → 190 while running</td><td class="mono">56 ms (stick 46 ms)</td><td class="mono">22 %</td><td class="note"></td></tr>
+            <tr><td>160 → 100 while running</td><td class="mono">51 ms (stick 25 ms)</td><td class="mono">33 %</td><td class="note">On the way down the speed dips briefly below the target</td></tr>
+            <tr><td>180 → 80 while running</td><td class="mono">87 ms (stick 66 ms)</td><td class="mono">11 %</td><td class="note"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose">
+        <p>Once spinning, the motor follows the throttle within 10–30 ms, about half a rotation at 2000 rpm. The slow part is only the start from standstill, which Bluejay's start phase controls (Startup Power), not the Rampup protection. With the motor turning, about 1–4 % of the frames got no answer; all of them were missing answers, none were damaged.</p>
+        <p>The smoke stopper (VIFLY ShortSaver, 2 A) trips when the motor starts hard and cuts the ESC's power. Use it only for the first power-up after wiring changes, not for motor tests.</p>
       </div>
     </section>
 
@@ -111,7 +149,8 @@
           <li>Change the settings, Write Setup, then Read Setup again to check they were saved.</li>
           <li>Close Chromium, unplug the battery and flash the robot firmware again: <code>cd ~/LetItRip_ROS</code>, <code>~/.platformio/penv/bin/pio run -t upload</code> (or <code>-e teensy40_monitor</code> for bench tests). Wait for <code>/dev/ttyACM0</code> before closing the Teensy Loader.</li>
         </ol>
-        <p>Do not use the motor slider in esc-configurator and do not flash ESC firmware without a reason. An interrupted flash can leave the ESC unusable.</p>
+        <p><b>Flashing Bluejay</b> (done for ESC 1): after Read Setup click Flash Firmware to this ESC, choose Bluejay, the newest version (0.21.0) and the PWM frequency (24 kHz), check that the layout matches A-H-30, and wait for 100 %. Then set the settings above again: Bluejay starts with its own defaults, including Motor Direction Normal and Temperature Protection Disabled. The bootloader is not overwritten, so a failed flash can be repeated, and BLHeli_S can be flashed back the same way.</p>
+        <p>Do not use the motor slider in esc-configurator and do not unplug USB or the battery while flashing.</p>
       </div>
     </section>
 
@@ -126,6 +165,8 @@
             <tr><td>"Failed reading ESC 1"</td><td class="note">The ESC is not in its bootloader, or the transmitter interferes</td><td class="note">Transmitter off, battery out and in again, Read Setup right away</td></tr>
             <tr><td>Teensy LED lit all the time</td><td class="note">Passthrough mode is active</td><td class="note">Normal while connected. If Chromium is closed, unplug the Teensy: the LED should blink three times and go off</td></tr>
             <tr><td>Teensy shows up as bootloader, no <code>/dev/ttyACM0</code></td><td class="note">The Teensy Loader was closed during the upload</td><td class="note">Upload again and wait for <code>/dev/ttyACM0</code></td></tr>
+            <tr><td><code>tlmok</code> stays 0, <code>tna</code> keeps rising</td><td class="note">No eRPM answers: the ESC is off, not armed yet, or still runs BLHeli_S</td><td class="note">Battery on and wait for the arming beeps. After the Teensy restarts with the ESC powered, the answers can take a moment to come back</td></tr>
+            <tr><td>Motor stops and the eRPM answers vanish when starting hard</td><td class="note">The smoke stopper trips at more than 2 A</td><td class="note">Connect the battery directly for motor tests</td></tr>
             <tr><td>ESC plays its melody but no arming beeps</td><td class="note">No valid DSHOT signal</td><td class="note">Check pin 4 and the thin ground wire, then that the robot firmware (not the passthrough) is flashed</td></tr>
           </tbody>
         </table>
@@ -136,11 +177,11 @@
       <h2 id="open">Open points</h2>
       <div class="prose">
         <ul>
-          <li>Below about 5 % throttle the unloaded motor still stalls and restarts. That is normal for a sensorless ESC at a few hundred rpm; the firmware can treat that range as off.</li>
-          <li>Braked lightly by hand, the motor desyncs and restarts. Check the three motor wires first, then try Demag Compensation High.</li>
-          <li>ESC 2 needs the same settings, above all 3D mode, before both motors run.</li>
-          <li><a href="https://github.com/bird-sanctuary/bluejay">Bluejay</a> is a replacement firmware for BLHeli_S. It understands DSHOT commands and reports the motor rpm back, which the driver can already decode (<code>DSHOT_BIDIRECTIONAL</code>). Not flashed yet.</li>
-          <li>Compare the low-throttle stutter at 500 and 2000 frames per second; it felt slightly worse at 2000.</li>
+          <li>Set RPM Power Protection (Rampup) back to 9× on ESC 1.</li>
+          <li>ESC 2 needs Bluejay and the same settings before it is connected; with bidirectional DSHOT on, a BLHeli_S ESC does not run.</li>
+          <li>For a faster spin-up from standstill, raise Maximum Startup Power and measure the start again.</li>
+          <li>Braked lightly by hand, the motor desynced and restarted (still with BLHeli_S). Check the three motor wires, then watch the eRPM under load and try Demag Compensation High if it drops out.</li>
+          <li>The step response in the loaded robot will be slower than on the bench; measure it again once the robot spins.</li>
         </ul>
       </div>
     </section>
