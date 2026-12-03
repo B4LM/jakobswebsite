@@ -361,7 +361,7 @@
           <tr><td class="mono">2</td><td>LED red</td><td>RGB LED via resistor</td><td class="note">Heading marker while spinning</td></tr>
           <tr><td class="mono">3</td><td>LED green</td><td>RGB LED via resistor</td><td class="note">Set up in code, currently unused</td></tr>
           <tr><td class="mono">5</td><td>LED blue</td><td>RGB LED via resistor</td><td class="note">On while ROS mode is active and commands arrive</td></tr>
-          <tr><td class="mono">6</td><td>LED strip data</td><td>74AHCT125 input 1A (pin 2)</td><td class="note">The level shifter output 1Y (pin 3) drives the strip DIN with 5 V</td></tr>
+          <tr><td class="mono">6</td><td>LED strip data</td><td>74AHCT125 input 1A (pin 2)</td><td class="note">The level shifter output 1Y (pin 3) drives the strip DIN through 330 Ω with 5 V, see <a href="#ledstrip">LED strip</a></td></tr>
           <tr><td class="mono">21 · RX5</td><td>Reserved</td><td>Distance sensor TX</td><td class="note"><span class="tag">planned</span></td></tr>
           <tr><td class="mono">20 · TX5</td><td>Reserved</td><td>Distance sensor RX</td><td class="note"><span class="tag">planned</span></td></tr>
         </tbody>
@@ -402,13 +402,93 @@
     </div>
     </section>
 
+    <section aria-labelledby="ledstrip">
+      <h2 id="ledstrip">LED strip and level shifter</h2>
+      <div class="prose">
+        <p>The strip has three wires. <b>+5V</b> and <b>GND</b> go straight to the rails; only <b>DIN</b> carries data, and only that wire goes through the 74AHCT125, which lifts Teensy pin 6 from 3.3 V to 5 V. Go by the printing next to the strip's pads, not by wire colour.</p>
+        <p>The LED next to DIN is LED 1. Mount the strip with DIN towards the spin centre, so LED 11 is the outer one: in both patterns it is the heading marker (magenta or blue between 37° and 67°), the same window as the red status LED, only brighter.</p>
+      </div>
+      <figure>
+      <div class="sheet">
+        <svg viewBox="0 0 780 350" role="img" aria-label="Top view of the SN74AHCT125N, notch up. Left side: pin 1 (1OE) to GND, pin 2 (1A) from Teensy pin 6, pin 3 (1Y) through 330 ohm to the strip DIN, pin 4 (2OE) to GND, pin 5 (2A) to GND, pin 6 (2Y) not connected, pin 7 GND. Right side: pin 14 VCC to 5 V, pin 13 (4OE) to GND, pin 12 (4A) to GND, pin 11 (4Y) not connected, pin 10 (3OE) to GND, pin 9 (3A) to GND, pin 8 (3Y) not connected.">
+          <defs>
+            <marker id="ls-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+          </defs>
+          <rect class="mcu" x="310" y="30" width="160" height="300" rx="4"/>
+          <path class="w" d="M374 30 a16 16 0 0 0 32 0"/>
+          <circle class="dot" cx="330" cy="44" r="3.5"/>
+          <text class="t" x="390" y="190" text-anchor="middle" transform="rotate(-90 390 186)">SN74AHCT125N</text>
+          <text class="pin" x="320" y="64">1</text><text class="pin" x="342" y="64">1OE</text>
+          <line class="w" x1="310" y1="60" x2="190" y2="60"/>
+          <text class="lab" x="182" y="64" text-anchor="end">GND</text>
+          <text class="pin" x="320" y="104">2</text><text class="pin" x="342" y="104">1A</text>
+          <line class="w" x1="190" y1="100" x2="306" y2="100" marker-end="url(#ls-a)"/>
+          <text class="pin" x="182" y="104" text-anchor="end">Teensy pin 6</text>
+          <text class="pin" x="320" y="144">3</text><text class="pin" x="342" y="144">1Y</text>
+          <line class="w" x1="310" y1="140" x2="262" y2="140"/>
+          <rect class="box" x="212" y="131" width="50" height="18" rx="2"/>
+          <text class="lab" x="237" y="144" text-anchor="middle">330 Ω</text>
+          <line class="w" x1="212" y1="140" x2="192" y2="140" marker-end="url(#ls-a)"/>
+          <text class="pin" x="182" y="144" text-anchor="end">strip DIN</text>
+          <text class="pin" x="320" y="184">4</text><text class="pin" x="342" y="184">2OE</text>
+          <line class="w" x1="310" y1="180" x2="190" y2="180"/>
+          <text class="lab" x="182" y="184" text-anchor="end">GND</text>
+          <text class="pin" x="320" y="224">5</text><text class="pin" x="342" y="224">2A</text>
+          <line class="w" x1="310" y1="220" x2="190" y2="220"/>
+          <text class="lab" x="182" y="224" text-anchor="end">GND</text>
+          <text class="pin" x="320" y="264">6</text><text class="pin" x="342" y="264">2Y</text>
+          <line class="wo" x1="310" y1="260" x2="240" y2="260"/>
+          <text class="lab" x="182" y="264" text-anchor="end">not connected</text>
+          <text class="pin" x="320" y="304">7</text><text class="pin" x="342" y="304">GND</text>
+          <line class="w" x1="310" y1="300" x2="190" y2="300"/>
+          <text class="lab" x="182" y="304" text-anchor="end">GND</text>
+          <text class="pin" x="460" y="64" text-anchor="end">14</text><text class="pin" x="436" y="64" text-anchor="end">VCC</text>
+          <line class="wr" x1="470" y1="60" x2="590" y2="60"/>
+          <text class="tr" x="598" y="64">5 V</text>
+          <text class="pin" x="460" y="104" text-anchor="end">13</text><text class="pin" x="436" y="104" text-anchor="end">4OE</text>
+          <line class="w" x1="470" y1="100" x2="590" y2="100"/>
+          <text class="lab" x="598" y="104">GND</text>
+          <text class="pin" x="460" y="144" text-anchor="end">12</text><text class="pin" x="436" y="144" text-anchor="end">4A</text>
+          <line class="w" x1="470" y1="140" x2="590" y2="140"/>
+          <text class="lab" x="598" y="144">GND</text>
+          <text class="pin" x="460" y="184" text-anchor="end">11</text><text class="pin" x="436" y="184" text-anchor="end">4Y</text>
+          <line class="wo" x1="470" y1="180" x2="540" y2="180"/>
+          <text class="lab" x="598" y="184">not connected</text>
+          <text class="pin" x="460" y="224" text-anchor="end">10</text><text class="pin" x="436" y="224" text-anchor="end">3OE</text>
+          <line class="w" x1="470" y1="220" x2="590" y2="220"/>
+          <text class="lab" x="598" y="224">GND</text>
+          <text class="pin" x="460" y="264" text-anchor="end">9</text><text class="pin" x="436" y="264" text-anchor="end">3A</text>
+          <line class="w" x1="470" y1="260" x2="590" y2="260"/>
+          <text class="lab" x="598" y="264">GND</text>
+          <text class="pin" x="460" y="304" text-anchor="end">8</text><text class="pin" x="436" y="304" text-anchor="end">3Y</text>
+          <line class="wo" x1="470" y1="300" x2="540" y2="300"/>
+          <text class="lab" x="598" y="304">not connected</text>
+          <text class="lab" x="390" y="346" text-anchor="middle">top view · notch up · DIL-14 across the breadboard gap</text>
+        </svg>
+      </div>
+      <figcaption>Pin 1 is next to the notch or dot. Only converter 1 (pins 1 to 3) is used; the unused inputs and enables go to GND and the unused outputs stay open.</figcaption>
+      </figure>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Strip pad</th><th>Connects to</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">+5V</td><td>5 V rail</td><td class="note">Same rail as the RP2 and the HC-12</td></tr>
+          <tr><td class="mono">GND</td><td>GND</td><td class="note">Common with the Teensy</td></tr>
+          <tr><td class="mono">DIN</td><td>330 Ω, then level shifter pin 3 (1Y)</td><td class="note">220 to 470 Ω works. The strip's arrows point away from DIN</td></tr>
+          <tr><td class="mono">+5V / GND</td><td>100–470 µF capacitor</td><td class="note">Close to the strip, minus stripe on GND</td></tr>
+        </tbody>
+      </table>
+    </div>
+      <p class="minor">On USB power everything runs through the Teensy's USB fuse, about 500 mA. The 11 LEDs draw up to about 300 mA in these patterns; if the strip flickers or the Teensy resets on the bench, test on battery power through the regulator. At rest the strip shows one fixed column of the pattern; it only rotates while the robot spins.</p>
+    </section>
+
     <section aria-labelledby="checks">
       <h2 id="checks">Before you solder</h2>
       <ul class="checks">
       <li>Check that your PCB routes the ESC telemetry wires to pins 0 and 7 and breaks out pins 16 and 17 for the HC-12. Those are the connections the existing code cannot confirm.</li>
       <li>If an ESC has its own 5 V output (BEC), use either that or the separate regulator for the 5 V rail, not both.</li>
       <li>Solder the 470 µF capacitor (at least 35 V, low ESR) across VBAT as close to the ESCs as possible, with the stripe (minus) on GND. It absorbs the voltage spikes the ESCs cause.</li>
-      <li>Wire the 74AHCT125 (DIL-14): pin 14 to 5 V, pin 7 to GND, pin 1 (1OE) to GND, pin 2 (1A) from Teensy pin 6, pin 3 (1Y) to the strip DIN. Tie the unused inputs (pins 5, 9, 12) and enable pins (4, 10, 13) to GND.</li>
+      <li>Wire the 74AHCT125 (DIL-14): pin 14 to 5 V, pin 7 to GND, pin 1 (1OE) to GND, pin 2 (1A) from Teensy pin 6, pin 3 (1Y) through 330 Ω to the strip DIN. Tie the unused inputs (pins 5, 9, 12) and enable pins (4, 10, 13) to GND.</li>
       <li>Mount the accelerometer 4 cm from the spin centre, or change <code>IMU_RADIUS</code> in <code>src/main.cpp</code> to match.</li>
       <li>Set up the RP2 before wiring it: update the Pocket and the RP2 to the same ExpressLRS 3.x version (3.3 or newer, EU LBT on both) and bind them. Then, with the RP2 powered and bound, open <i>Tools → ExpressLRS → Other Devices → RP2</i> on the Pocket (or the RP2 web page) and set <b>Protocol</b> to <b>SBUS</b> (try Inverted SBUS if the Teensy sees no frames). This setting is stored on the receiver; the Pocket's <i>Model → Internal RF</i> stays on CRSF. Also set the packet rate to a <b>Full Res</b> mode so channel 5 (melty tune) stays analog, and failsafe to <b>No Pulses</b> so the 1 s receiver watchdog stops the robot.</li>
       <li>Power the RP2 from the 5 V rail. Its signal is 3.3 V, so it goes straight to pin 15 without a level shifter.</li>
@@ -422,7 +502,7 @@
   <footer class="site-footer">
     <div class="wrap">
       <span>LetItRip_ROS · build notes by Jakob</span>
-      <span>Updated 26 Nov 2026</span>
+      <span>Updated 3 Dec 2026</span>
     </div>
   </footer>
 </body>
