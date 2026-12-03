@@ -63,7 +63,7 @@
     <div class="intro">
       <p class="crumbs"><a href="index.html">LetItRip_ROS</a> / Wiring map</p>
       <h1>Wiring map</h1>
-      <p class="lede">How every electrical part connects, taken from the pin numbers in <code>src/main.cpp</code>, the DSHOT library and the ROS radio link. Not yet checked against the PCB.</p>
+      <p class="lede">How every electrical part connects, taken from the pin numbers in <code>src/main.cpp</code>, the DSHOT driver and the ROS radio link. Not yet checked against the PCB.</p>
       <p class="minor">Power is drawn as net labels: every <b>VBAT</b> flag is the same wire after the power switch, every <b>5 V</b> flag is the regulator output, and all grounds are common.</p>
     </div>
 
@@ -349,8 +349,8 @@
           <tr><td class="mono">VIN</td><td>Supply in</td><td>5 V regulator</td><td class="note">Teensy 4.0 takes 3.6 to 5.5 V here</td></tr>
           <tr><td class="mono">3V3</td><td>Supply out</td><td>Accelerometer VIN</td><td class="note">3.3 V from the Teensy's own regulator</td></tr>
           <tr><td class="mono">GND</td><td>Ground</td><td>Every module, ESC signal ground, battery minus</td><td class="note">All grounds common</td></tr>
-          <tr><td class="mono">4</td><td>DSHOT out</td><td>ESC 1 signal</td><td class="note">Fixed by the teensyshot library</td></tr>
-          <tr><td class="mono">8</td><td>DSHOT out</td><td>ESC 2 signal</td><td class="note">Fixed by the teensyshot library</td></tr>
+          <tr><td class="mono">4</td><td>DSHOT out</td><td>ESC 1 signal</td><td class="note">FlexPWM2 channel, pin map in <code>src/DShot.cpp</code></td></tr>
+          <tr><td class="mono">8</td><td>DSHOT out</td><td>ESC 2 signal</td><td class="note">FlexPWM1 channel, pin map in <code>src/DShot.cpp</code></td></tr>
           <tr><td class="mono">0 · RX1</td><td>ESC 1 telemetry in</td><td>ESC 1 telemetry wire</td><td class="note"><span class="tag check">check PCB</span> 115200 baud</td></tr>
           <tr><td class="mono">7 · RX2</td><td>ESC 2 telemetry in</td><td>ESC 2 telemetry wire</td><td class="note"><span class="tag check">check PCB</span> 115200 baud</td></tr>
           <tr><td class="mono">15 · RX3</td><td>SBUS in</td><td>RP2 TX pad</td><td class="note">RP2 serial protocol set to SBUS. Inversion is handled by the SBUS library. RP2 RX stays unconnected</td></tr>
