@@ -50,7 +50,7 @@
     <section aria-labelledby="settings">
       <h2 id="settings">Settings</h2>
       <div class="prose">
-        <p>Bluejay settings of ESC 1, read with esc-configurator.com on 3 Dec 2026. <span class="tag ok">ESC 1 set</span> <span class="tag wip">ESC 2 still BLHeli_S, needs Bluejay</span></p>
+        <p>Bluejay settings of ESC 1, set with esc-configurator.com on 3 Dec 2026. <span class="tag ok">ESC 1 set</span> <span class="tag wip">ESC 2 still BLHeli_S, needs Bluejay</span></p>
       </div>
       <div class="table-wrap">
         <table>
@@ -58,7 +58,8 @@
           <tbody>
             <tr><td>Motor Direction</td><td class="mono">Forward/Reverse (3D mode)</td><td class="mono">Normal</td><td class="note">Required. The firmware sends 3D values. In Normal mode reverse is read as 50–100 % forward, and forward only reaches 50 %</td></tr>
             <tr><td>Temperature Protection</td><td class="mono">140 °C</td><td class="mono">Disabled</td><td class="note">Protects the ESC under the long full load of a meltybrain</td></tr>
-            <tr><td>RPM Power Protection (Rampup)</td><td class="mono">Off</td><td class="mono">9×</td><td class="note"><span class="tag wip">set back to 9×</span> Off made no measurable difference, see measurements</td></tr>
+            <tr><td>RPM Power Protection (Rampup)</td><td class="mono">9×</td><td class="mono">9×</td><td class="note">Off was tested and made no measurable difference, see measurements, so the protection stays on</td></tr>
+            <tr><td>Startup melody</td><td class="mono">custom</td><td class="mono">Bluejay tune</td><td class="note">Written with Open Melody in esc-configurator (RTTTL). The ESC arms after it has played</td></tr>
             <tr><td>Minimum / Maximum Startup Power</td><td class="mono">1010 / 1020</td><td class="mono">1010 / 1020</td><td class="note">Controls the slow start from standstill. Raise the maximum for a faster spin-up</td></tr>
             <tr><td>Motor Timing</td><td class="mono">22.5° (MediumHigh)</td><td class="mono">22.5°</td><td class="note"></td></tr>
             <tr><td>Demag Compensation</td><td class="mono">Low</td><td class="mono">Low</td><td class="note">Next to try (High) if the motor desyncs under load</td></tr>
@@ -177,7 +178,6 @@
       <h2 id="open">Open points</h2>
       <div class="prose">
         <ul>
-          <li>Set RPM Power Protection (Rampup) back to 9× on ESC 1.</li>
           <li>ESC 2 needs Bluejay and the same settings before it is connected; with bidirectional DSHOT on, a BLHeli_S ESC does not run.</li>
           <li>For a faster spin-up from standstill, raise Maximum Startup Power and measure the start again.</li>
           <li>Braked lightly by hand, the motor desynced and restarted (still with BLHeli_S). Check the three motor wires, then watch the eRPM under load and try Demag Compensation High if it drops out.</li>
