@@ -40,7 +40,7 @@
             <tr><td>Model</td><td>Flycolor Raptor Pro 30A (2–4S)</td><td class="note">Two of them, one per motor</td></tr>
             <tr><td>Layout / MCU</td><td class="mono">A-H-30</td><td class="note">Shown by esc-configurator</td></tr>
             <tr><td>Firmware</td><td class="mono">Bluejay 0.21.0 · 24 kHz</td><td class="note">ESC 1 since 3 Dec 2026, was BLHeli_S 16.6. Reports the motor speed back (bidirectional DSHOT)</td></tr>
-            <tr><td>Signal</td><td class="mono">bidirectional DSHOT300 · 2000 frames/s</td><td class="note">DSHOT600 was not decoded reliably with BLHeli_S</td></tr>
+            <tr><td>Signal</td><td class="mono">bidirectional DSHOT300 · 2000 frames/s</td><td class="note">DSHOT600 does not work in this setup, see <a href="#dshot600">DSHOT600 test</a></td></tr>
             <tr><td>Motor</td><td class="mono">D3530 1100 KV · 14 poles</td><td class="note">7 pole pairs: rpm = eRPM / 7</td></tr>
             <tr><td>Teensy pins</td><td class="mono">4 (ESC 1), 8 (ESC 2)</td><td class="note">Signal plus the thin ground wire to Teensy GND</td></tr>
           </tbody>
@@ -83,9 +83,9 @@
             <thead><tr><th>Constant in <code>src/main.cpp</code></th><th>Value</th><th>Note</th></tr></thead>
             <tbody>
               <tr><td class="mono">ESC_PINS</td><td class="mono">{4, 8}</td><td class="note">The only pins in the driver's pin map</td></tr>
-              <tr><td class="mono">DSHOT_SPEED</td><td class="mono">300</td><td class="note">kbit/s. With 600 the ESC misread single frames and the motor kicked at zero throttle</td></tr>
+              <tr><td class="mono">DSHOT_SPEED</td><td class="mono">300</td><td class="note">kbit/s. 600 does not work in this setup, see <a href="#dshot600">DSHOT600 test</a>. Override with <code>-DDSHOT_SPEED_KBIT=...</code></td></tr>
               <tr><td class="mono">DSHOT_RATE</td><td class="mono">2000</td><td class="note">Frames per second and ESC, four times the old 500</td></tr>
-              <tr><td class="mono">DSHOT_BIDIRECTIONAL</td><td class="mono">true</td><td class="note">eRPM feedback. Every connected ESC must run Bluejay</td></tr>
+              <tr><td class="mono">DSHOT_BIDIRECTIONAL</td><td class="mono">true</td><td class="note">eRPM feedback. Every connected ESC must run Bluejay. Override with <code>-DDSHOT_BIDIRECTIONAL_ON=false</code></td></tr>
             </tbody>
           </table>
         </div>
@@ -134,6 +134,28 @@
       <div class="prose">
         <p>Once spinning, the motor follows the throttle within 10–30 ms, about half a rotation at 2000 rpm. The slow part is only the start from standstill, which Bluejay's start phase controls (Startup Power), not the Rampup protection. With the motor turning, about 1–4 % of the frames got no answer; all of them were missing answers, none were damaged.</p>
         <p>The smoke stopper (VIFLY ShortSaver, 2 A) trips when the motor starts hard and cuts the ESC's power. Use it only for the first power-up after wiring changes, not for motor tests.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="dshot600">
+      <h2 id="dshot600">DSHOT600 test</h2>
+      <div class="prose">
+        <p>DSHOT600 would shorten a frame from 53 to 27 µs. At 2000 frames per second and a motor that needs 10–30 ms to follow the throttle that brings no noticeable gain, so 300 stays. Tested on 3 Dec 2026, ESC 1 on the breadboard:</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Setup</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>BLHeli_S 16.6, old teensyshot library</td><td class="note">Arms, but the motor kicks about once per second at zero throttle: single frames misread</td></tr>
+            <tr><td>Bluejay 0.21.0, new driver, bidirectional</td><td class="note">Does not arm, no eRPM answer at all</td></tr>
+            <tr><td>Bluejay, new driver, not bidirectional</td><td class="note">Does not arm</td></tr>
+            <tr><td>As above, pin at strongest drive and fast slew</td><td class="note">Does not arm</td></tr>
+            <tr><td>Frames at the Teensy pin (jumper to the pin 21 probe)</td><td class="note">Correct: 2000 frames/s, 16 pulses each, right length, 0 bad frames</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose">
+        <p>The Teensy sends DSHOT600 correctly, so the cause is either the signal path (breadboard, jumper wires, thin ESC signal cable, ground), where the 0.6 µs and 1.25 µs pulses get rounded off, or Bluejay not detecting DSHOT600 on this ESC. Telling them apart needs an oscilloscope. Worth trying again once the robot has short, soldered wires: build with <code>PLATFORMIO_BUILD_FLAGS="-DDSHOT_SPEED_KBIT=600"</code>, power the ESC up again, check that it arms and stays still at zero.</p>
       </div>
     </section>
 
