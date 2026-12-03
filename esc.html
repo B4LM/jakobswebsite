@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ESC setup · LetItRip_ROS</title>
+  <meta name="description" content="Settings of the BLHeli_S ESCs, how the Teensy talks DSHOT to them, and how to read and change their settings with esc-configurator.com.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2 A10 10 0 0 1 20.7 7" fill="none" style="stroke:var(--accent)" stroke-width="4"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>LetItRip_ROS</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="index.html">Overview</a>
+        <a href="wiring.html">Wiring map</a>
+        <a href="parts.html">Parts list</a>
+        <a href="esc.html" aria-current="page">ESC setup</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <p class="crumbs"><a href="index.html">LetItRip_ROS</a> / ESC setup</p>
+      <h1>ESC setup</h1>
+      <p class="lede">The settings the Flycolor Raptor Pro ESCs need for the meltybrain, why the firmware talks DSHOT300 to them, and how to read and change their settings through the Teensy.</p>
+    </div>
+
+    <section aria-labelledby="esc">
+      <h2 id="esc">The ESC</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Item</th><th>Value</th><th>Note</th></tr></thead>
+          <tbody>
+            <tr><td>Model</td><td>Flycolor Raptor Pro 30A (2–4S)</td><td class="note">Two of them, one per motor</td></tr>
+            <tr><td>Layout / MCU</td><td class="mono">A-H-30</td><td class="note">Shown by esc-configurator</td></tr>
+            <tr><td>Firmware</td><td class="mono">BLHeli_S 16.6</td><td class="note">Ignores DSHOT commands such as "3D on" and "save", see below</td></tr>
+            <tr><td>Signal</td><td class="mono">DSHOT300</td><td class="note">DSHOT600 is not decoded reliably by this ESC</td></tr>
+            <tr><td>Teensy pins</td><td class="mono">4 (ESC 1), 8 (ESC 2)</td><td class="note">Signal plus the thin ground wire to Teensy GND</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="settings">
+      <h2 id="settings">Settings</h2>
+      <div class="prose">
+        <p>Read with esc-configurator.com on 2 Dec 2026. <span class="tag ok">ESC 1 set</span> <span class="tag wip">ESC 2 not checked yet</span></p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Setting</th><th>Value</th><th>Factory</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>Motor Direction</td><td class="mono">Forward/Reverse (3D mode)</td><td class="mono">Normal</td><td class="note">Required. The firmware sends 3D values. In Normal mode reverse is read as 50–100 % forward, and forward only reaches 50 %</td></tr>
+            <tr><td>Startup Power</td><td class="mono">1.00</td><td class="mono">0.50</td><td class="note">Firmer start of the 3530 motor. 0.75 and 1.00 gave no visible difference on the bench</td></tr>
+            <tr><td>Low RPM Power Protection</td><td class="mono">off</td><td class="mono">on</td><td class="note">Limits power at low speed and causes stalling there. Do not hold a blocked motor at high throttle</td></tr>
+            <tr><td>Demag Compensation</td><td class="mono">Low</td><td class="mono">Low</td><td class="note">Next to try (High) if the motor desyncs under load</td></tr>
+            <tr><td>Motor Timing</td><td class="mono">Medium</td><td class="mono">Medium</td><td class="note"></td></tr>
+            <tr><td>Brake on Stop</td><td class="mono">off</td><td class="mono">off</td><td class="note"></td></tr>
+            <tr><td>Temperature Protection</td><td class="mono">140 °C</td><td class="mono">140 °C</td><td class="note"></td></tr>
+            <tr><td>Beep / Beacon Strength</td><td class="mono">40 / 80</td><td class="mono">40 / 80</td><td class="note"></td></tr>
+            <tr><td>Beacon Delay</td><td class="mono">10 minutes</td><td class="mono">10 minutes</td><td class="note"></td></tr>
+            <tr><td>Programming by TX</td><td class="mono">on</td><td class="mono">on</td><td class="note">Only used with PWM signals, does nothing with DSHOT</td></tr>
+            <tr><td>PPM Min / Max / Center</td><td class="mono">1032 / 2000 / 1488 µs</td><td class="mono">–</td><td class="note">Only used with PWM signals</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="dshot">
+      <h2 id="dshot">DSHOT in the firmware</h2>
+      <div class="prose">
+        <p>The Teensy sends DSHOT with the <code>teensyshot-without-host</code> library (<code>lib/</code> submodule). On the bench the ESC first did not arm, then the motor kicked now and then at zero throttle. Four changes in the library fixed that:</p>
+        <ul>
+          <li><b>Pause between frames</b> (<code>DSHOT.cpp</code>): the DMA interrupt now stops its timer with <code>MCTRL &amp;= ~FLEXPWM_MCTRL_RUN(...)</code>. The missing <code>~</code> kept the timer running, so frames followed each other without a gap and the ESC never armed.</li>
+          <li><b>One frame per send</b> (<code>DSHOT.cpp</code>): the DMA channels use <code>disableOnCompletion()</code> and are enabled again before each frame, so a late interrupt cannot restart the buffer.</li>
+          <li><b>Stop at zero</b> (<code>ESCCMD.cpp</code>): throttle 0 is sent as the DSHOT stop command. In 3D mode the value 48 already means slowest speed.</li>
+          <li><b>DSHOT speed</b> (<code>DSHOT.h</code>): <code>DSHOT_SPEED</code> sets 150, 300 or 600, now 300. With 600 the ESC misread single frames and the motor kicked at zero throttle.</li>
+        </ul>
+        <p>Frames go out every 2 ms (500 per second). For meltybrain steering this rate will go up; a DSHOT300 frame takes 53 µs, so several thousand frames per second still leave a gap.</p>
+        <p><span class="tag wip">open</span> These library changes are only on Jakob's laptop so far and not yet in the submodule's repository.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="configure">
+      <h2 id="configure">Reading and changing the settings</h2>
+      <div class="prose">
+        <p>No flight controller or USB linker is needed. A separate firmware turns the Teensy into a passthrough that esc-configurator.com talks to; the Teensy then talks to the ESC over its signal wire. It is a Teensy port of <a href="https://codeberg.org/fluxin/blheli_passthrough">blheli_passthrough</a>, kept in <code>~/esc-passthrough-teensy</code> on Jakob's laptop and not in the robot repository, because the original has no licence file.</p>
+        <p><b>You need</b> Chromium or Chrome (Firefox has no Web Serial). On Ubuntu: <code>sudo snap install chromium</code> and <code>sudo snap connect chromium:raw-usb</code>.</p>
+        <ol class="steps">
+          <li>Unplug the ESC battery.</li>
+          <li>Flash the passthrough: <code>cd ~/esc-passthrough-teensy</code>, then <code>~/.platformio/penv/bin/pio run -t upload</code>.</li>
+          <li>Wait until <code>ls /dev/ttyACM0</code> shows the Teensy again (about 10 s). Then close the Teensy Loader: <code>pkill -f tool-teensy/teensy</code>. Closing it earlier leaves the Teensy in its bootloader.</li>
+          <li>Plug in the battery. The Teensy holds the signal wire high, so the ESC starts in its bootloader instead of playing the normal arming beeps.</li>
+          <li>Switch the transmitter off, open <a href="https://esc-configurator.com/">esc-configurator.com</a> in Chromium, Select Serial Port, choose the Teensy, Connect, Read Setup.</li>
+          <li>Change the settings, Write Setup, then Read Setup again to check they were saved.</li>
+          <li>Close Chromium, unplug the battery and flash the robot firmware again: <code>cd ~/LetItRip_ROS</code>, <code>~/.platformio/penv/bin/pio run -t upload</code> (or <code>-e teensy40_monitor</code> for bench tests). Wait for <code>/dev/ttyACM0</code> before closing the Teensy Loader.</li>
+        </ol>
+        <p>Do not use the motor slider in esc-configurator and do not flash ESC firmware without a reason. An interrupted flash can leave the ESC unusable.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="problems">
+      <h2 id="problems">If it does not work</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Message or symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+          <tbody>
+            <tr><td>"Port already in use by another application"</td><td class="note">The Teensy Loader or an old Chromium session holds the port</td><td class="note"><code>pkill -f tool-teensy/teensy</code>, close Chromium completely, open it again</td></tr>
+            <tr><td>"Missing an ESC?"</td><td class="note">The passthrough reports more ESCs than answered</td><td class="note">Expected if only one ESC is connected. The port reports one ESC (pin 4); add pin 8 in <code>ESC_PINS</code> for both</td></tr>
+            <tr><td>"Failed reading ESC 1"</td><td class="note">The ESC is not in its bootloader, or the transmitter interferes</td><td class="note">Transmitter off, battery out and in again, Read Setup right away</td></tr>
+            <tr><td>Teensy LED lit all the time</td><td class="note">Passthrough mode is active</td><td class="note">Normal while connected. If Chromium is closed, unplug the Teensy: the LED should blink three times and go off</td></tr>
+            <tr><td>Teensy shows up as bootloader, no <code>/dev/ttyACM0</code></td><td class="note">The Teensy Loader was closed during the upload</td><td class="note">Upload again and wait for <code>/dev/ttyACM0</code></td></tr>
+            <tr><td>ESC plays its melody but no arming beeps</td><td class="note">No valid DSHOT signal</td><td class="note">Check pin 4 and the thin ground wire, then that the robot firmware (not the passthrough) is flashed</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="open">
+      <h2 id="open">Open points</h2>
+      <div class="prose">
+        <ul>
+          <li>Below about 5 % throttle the unloaded motor still stalls and restarts. That is normal for a sensorless ESC at a few hundred rpm; the firmware can treat that range as off.</li>
+          <li>Braked lightly by hand, the motor desyncs and restarts. Check the three motor wires first, then try Demag Compensation High.</li>
+          <li>ESC 2 needs the same settings, above all 3D mode, before both motors run.</li>
+          <li><a href="https://github.com/bird-sanctuary/bluejay">Bluejay</a> is a replacement firmware for BLHeli_S. It understands DSHOT commands and can report the motor rpm back, which could help the meltybrain. Not flashed yet.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>LetItRip_ROS · build notes by Jakob</span>
+      <span>Updated 3 Dec 2026</span>
+    </div>
+  </footer>
+</body>
+</html>

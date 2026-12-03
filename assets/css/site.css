@@ -72,7 +72,7 @@ p { margin: 0; }
 .lede { font-size: 18px; color: var(--muted); }
 section { display: grid; gap: 16px; min-width: 0; }
 .prose { display: grid; gap: 14px; max-width: 68ch; }
-.prose ul { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+.prose ul, .prose ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
 .prose li::marker { color: var(--muted); }
 
 /* status tags */
