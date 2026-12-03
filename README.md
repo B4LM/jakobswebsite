@@ -7,6 +7,7 @@ index.html           project overview
 wiring.html          wiring map
 parts.html           parts list
 esc.html             ESC settings and configuration
+firmware.html        loop timing, changes compared with the original robot
 assets/css/site.css  shared look: colours, fonts, layout
 templates/page.html  starting point for new pages
 ```

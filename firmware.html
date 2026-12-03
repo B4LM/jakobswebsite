@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Firmware · LetItRip_ROS</title>
+  <meta name="description" content="How the LetItRip_ROS firmware keeps its loop fast, and everything that changed compared with the original LetItRip robot.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2 A10 10 0 0 1 20.7 7" fill="none" style="stroke:var(--accent)" stroke-width="4"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>LetItRip_ROS</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="index.html">Overview</a>
+        <a href="wiring.html">Wiring map</a>
+        <a href="parts.html">Parts list</a>
+        <a href="esc.html">ESC setup</a>
+        <a href="firmware.html" aria-current="page">Firmware</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <p class="crumbs"><a href="index.html">LetItRip_ROS</a> / Firmware</p>
+      <h1>Firmware</h1>
+      <p class="lede">How the firmware keeps its loop fast enough for a fine heading, and everything that changed compared with the original LetItRip robot.</p>
+    </div>
+
+    <section aria-labelledby="loop">
+      <h2 id="loop">Loop timing</h2>
+      <div class="prose">
+        <p>A meltybrain knows its heading only as finely as its main loop runs: every pass works out the angle since the last pass and decides which motor gets more throttle. The loop was measured with the monitor build (<code>loops</code>, <code>loopavg</code>, <code>imuavg</code>, <code>ledavg</code> in its status line). Before the changes the IMU read took 98 % of every pass.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Step</th><th>Passes per second</th><th>Average pass</th><th>Heading step at 2000 rpm</th></tr></thead>
+          <tbody>
+            <tr><td>Original: IMU over the library, all axes, I2C at 100 kHz, every pass</td><td class="mono">780</td><td class="mono">1 277 µs</td><td class="mono">~15°</td></tr>
+            <tr><td>I2C at 400 kHz</td><td class="mono">1 590</td><td class="mono">630 µs</td><td class="mono">~7.5°</td></tr>
+            <tr><td>LED strip only starts a frame when the last one is out</td><td class="mono">2 870</td><td class="mono">348 µs</td><td class="mono">~4°</td></tr>
+            <tr><td>Only the Y axis, read straight from its registers</td><td class="mono">6 950</td><td class="mono">143 µs</td><td class="mono">&lt;2°</td></tr>
+            <tr><td>IMU only once per millisecond (the sensor's 1 kHz data rate)</td><td class="mono">~314 000</td><td class="mono">3 µs</td><td class="mono">~0.04°</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="prose">
+        <ul>
+          <li><b>Remaining spikes:</b> once per millisecond a pass takes up to about 290 µs for the IMU read, so the heading still moves up to about 3° in that pass at 2000 rpm. A background (non-blocking) I2C read would remove it, if that turns out to matter.</li>
+          <li><b>Steering is time-based now.</b> Steering and melty tune used to turn the heading by a fixed step per loop pass (1° and 3°). With the faster loop they would have become hundreds of times stronger. They now turn it at 780°/s (full stick) and up to 2340°/s (melty tune), the strength they had at the original 780 passes per second. <code>steeringSensitivity</code> in <code>src/main.cpp</code> sets it.</li>
+          <li><b>Z axis:</b> read on every 20th IMU read, for detecting an upside-down robot later. With the ±400 g sensor gravity is only about 5 measurement steps, so this needs averaging and a calibration upright; not used yet.</li>
+          <li><b>IMU start:</b> a reset in the middle of an I2C read can leave the sensor holding the bus, so the initialisation is tried up to three times.</li>
+          <li><b>Motors:</b> the DSHOT driver sends 2000 frames per second from its own timer, independent of the loop.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="changes">
+      <h2 id="changes">Changes compared with the original LetItRip</h2>
+      <div class="prose">
+        <p>The original firmware is the "champions code" of April 2024 (commit <code>1cc4aba</code> in <a href="https://github.com/B4LM/LetItRip_ROS">LetItRip_ROS</a>, last touched in August 2024). Everything below was changed in late 2026; the firmware parts came in through pull requests 1 to 3.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Area</th><th>Original</th><th>Now</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>Control</td><td class="note">RC transmitter only</td><td class="note">RC or ROS 2, chosen with a switch on channel 8. ROS commands come over an HC-12 radio (<code>include/RosLink.h</code>, package <code>ros/letitrip_bringup</code>)</td><td class="note">Driving from ROS 2, as in robofetz_as</td></tr>
+            <tr><td>Receiver values</td><td class="note">240 / 1022 / 1807, switches compared with these exact values</td><td class="note">172 / 992 / 1810 for the ELRS receiver, switches read with thresholds halfway between positions</td><td class="note">New transmitter and receiver; exact values break with any other transmitter</td></tr>
+            <tr><td>Failsafe</td><td class="note">Every SBUS frame reset the 1 s watchdog, also frames flagged as failsafe</td><td class="note">Frames with the failsafe flag count as lost signal; the receiver is set to send nothing on signal loss</td><td class="note">A receiver that sends failsafe frames would have kept the robot running</td></tr>
+            <tr><td>LED pattern and flip</td><td class="note">Read from channels 9 and 10</td><td class="note">Fixed values unless <code>useLedAndFlipSwitches</code> is set</td><td class="note">The interim FlySky receiver had only 8 channels; the RadioMaster pair has enough again</td></tr>
+            <tr><td>DSHOT</td><td class="note"><code>teensyshot-without-host</code> library: DSHOT600, 500 frames/s, blocking, "3D on" and "save" sent at start-up</td><td class="note">Own driver (<code>src/DShot.cpp</code>): DSHOT300, 2000 frames/s from a timer, a gap after every frame, stop command at zero, 100 ms watchdog, bidirectional with eRPM feedback</td><td class="note">The library left its timer running after each frame, so frames had no gap and the new ESCs never armed. It also blocked the loop and is GPL-3.0</td></tr>
+            <tr><td>ESC settings</td><td class="note"><span class="tag">to research</span></td><td class="note">Bluejay 0.21.0, 3D mode set in esc-configurator through a Teensy passthrough, see <a href="esc.html">ESC setup</a></td><td class="note">BLHeli_S 16.6 ignores DSHOT commands and sends no eRPM</td></tr>
+            <tr><td>IMU read</td><td class="note">Library <code>getEvent()</code>: all axes and the range register, I2C 100 kHz, every pass (1.25 ms)</td><td class="note">Only the Y axis, I2C 400 kHz, once per millisecond; Z every 20th read; init retried</td><td class="note">Loop speed, see above</td></tr>
+            <tr><td>LED strip</td><td class="note"><code>leds.show()</code> every pass</td><td class="note">Only when the last frame is out (<code>leds.busy()</code>)</td><td class="note">Waiting for the strip slowed the loop once the IMU got faster</td></tr>
+            <tr><td>Steering and melty tune</td><td class="note">Fixed step per loop pass</td><td class="note">Rate in degrees per second</td><td class="note">Strength no longer depends on the loop speed</td></tr>
+            <tr><td>Libraries</td><td class="note">FastLED in <code>platformio.ini</code> (unused), <code>teensyshot-without-host</code> submodule</td><td class="note">Both removed</td><td class="note"></td></tr>
+            <tr><td>Testing</td><td class="note">None</td><td class="note">Build <code>teensy40_bench</code> (laptop as transmitter, <code>tools/bench_transmitter.py</code>) and <code>teensy40_monitor</code> (real receiver), both capped at 20 % throttle, with a USB status line, a DSHOT frame probe on pin 21 and a 5 ms eRPM trace</td><td class="note">Testing on the bench without a spinning robot</td></tr>
+            <tr><td>Documentation</td><td class="note">None</td><td class="note"><code>README.md</code> and this website</td><td class="note"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="hardware">
+      <h2 id="hardware">Hardware compared with the original</h2>
+      <div class="prose">
+        <p>The original column only lists what the old firmware shows for sure. Everything marked <span class="tag">to research</span> still has to be looked up.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Part</th><th>Original</th><th>Now</th></tr></thead>
+          <tbody>
+            <tr><td>Controller</td><td class="note">Teensy 4.0</td><td class="note">Teensy 4.0 (same)</td></tr>
+            <tr><td>Accelerometer</td><td class="note">H3LIS331, ±400 g, 1 kHz</td><td class="note">Adafruit H3LIS331 (same type)</td></tr>
+            <tr><td>LED strip</td><td class="note">11 × WS2812 on pin 6</td><td class="note">Same strip, through a 74AHCT125 level shifter</td></tr>
+            <tr><td>Status LED</td><td class="note">RGB LED on pins 2, 3, 5</td><td class="note">Same pins; blue now shows the ROS link</td></tr>
+            <tr><td>ESCs</td><td class="note">DSHOT in 3D mode, on pins 4 and 8 <span class="tag">to research</span></td><td class="note">Flycolor Raptor Pro 30A with Bluejay</td></tr>
+            <tr><td>Motors</td><td class="note"><span class="tag">to research</span></td><td class="note">D3530 1100 KV, 14 poles</td></tr>
+            <tr><td>Receiver</td><td class="note">SBUS, at least 10 channels <span class="tag">to research</span></td><td class="note">RadioMaster RP2 V2 (ELRS, SBUS out)</td></tr>
+            <tr><td>Transmitter</td><td class="note">FlySky <span class="tag">to research</span></td><td class="note">RadioMaster Pocket ELRS</td></tr>
+            <tr><td>5 V supply</td><td class="note"><span class="tag">to research</span></td><td class="note">Pololu S13V20F5</td></tr>
+            <tr><td>Battery</td><td class="note"><span class="tag">to research</span></td><td class="note">SLS 650 mAh 3S</td></tr>
+            <tr><td>ROS radio</td><td class="note">none</td><td class="note">HC-12 on the robot, HC-12 with a CP2102 adapter on the laptop</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>LetItRip_ROS · build notes by Jakob</span>
+      <span>Updated 3 Dec 2026</span>
+    </div>
+  </footer>
+</body>
+</html>
