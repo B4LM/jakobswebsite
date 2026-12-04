@@ -259,7 +259,11 @@ function draw() {
   sensor.forEach(([h]) => parts += `<rect x="${X(h[0]) - 5}" y="${Y(h[1]) - 5}" width="10" height="10" fill="#c9a227"/>`);
   for (const [name, holes, labels, right] of terms) {
     if (right) parts += `<rect x="${back ? X(23) - 24 : X(23) - 16}" y="${Y(holes[0][1]) - 18}" width="40" height="${Y(holes[holes.length - 1][1]) - Y(holes[0][1]) + 36}" rx="3" fill="#2a6fd6"/>`;
-    else parts += `<rect ${span(holes[0][0], holes[holes.length - 1][0], 18)} y="${holes[0][1] === 1 ? Y(1) - 28 : Y(17) - 12}" height="40" rx="3" fill="#2a6fd6"/>`;
+    else {  // J9 and J10 (both HC-12) sit right next to each other: no gap between their bodies
+      const c0 = holes[0][0], c1 = holes[holes.length - 1][0], l = name === 'J10 HC-12' ? c0 - 1 : c0 - 18 / P, r = name === 'J9 HC-12' ? c1 + 1 : c1 + 18 / P;
+      const x0 = Math.min(X(l), X(r)), x1 = Math.max(X(l), X(r));
+      parts += `<rect x="${x0}" width="${x1 - x0}" y="${holes[0][1] === 1 ? Y(1) - 28 : Y(17) - 12}" height="40" rx="3" fill="#2a6fd6" stroke="#123e7a" stroke-width="1.5"/>`;
+    }
     holes.forEach(h => parts += `<circle cx="${X(h[0])}" cy="${Y(h[1])}" r="7" fill="#9fb4d4" stroke="#123e7a"/>`);
   }
   parts += '</g>';
