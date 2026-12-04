@@ -106,14 +106,12 @@
       <h2 id="order">Soldering order and first power-up</h2>
       <div class="prose">
         <ol>
-          <li><b>Rails:</b> bare wire along row 17 (5 V) and row 08 (GND), columns A–U, on the solder side.</li>
-          <li><b>Bare bridges</b> shown in silver, including the GND row under the chip socket (row 05, H–O).</li>
-          <li><b>Low parts:</b> R4 (330 Ω) lying flat from B05 to F05, the DIP socket with the notch to the left.</li>
-          <li><b>Headers:</b> the two Teensy rows, the regulator pins, and H1 for the distance sensor.</li>
-          <li><b>Screw terminals,</b> wire openings facing outwards.</li>
-          <li><b>Insulated wires</b> 1–21 from the list, shortest first.</li>
+          <li><b>Components,</b> lowest first: R4 (330 Ω) lying flat from B05 to F05, the DIP socket with the notch to the left, the two Teensy headers, the regulator pins, H1, then the screw terminals with their openings facing outwards. Many bridges start at a component pin, so the pins have to be in their holes before any bridge fills a hole with solder.</li>
+          <li><b>Rails:</b> bare tinned wire along row 17 (5 V) and row 08 (GND), columns A–U, on the solder side. No component pins sit in these rows.</li>
+          <li><b>Bare bridges</b> (silver): neighbouring holes joined with a blob of solder over both pads; longer runs such as the GND row H05–O05 with bare wire or a cut-off resistor leg soldered at every pad.</li>
+          <li><b>Insulated wires</b> 1–21 from the list, shortest first: everything longer than a neighbour hole or crossing other pads and rails. Strip 2–3 mm at each end.</li>
           <li><b>Check</b> without Teensy and chip: the 5 V rail to the GND rail must not beep, nor VBAT to GND.</li>
-          <li><b>Power up</b> through the smoke stopper into J1: about 5.0 V at the Teensy's VIN hole and at chip pin 14. Then insert the chip (notch left) and the Teensy.</li>
+          <li><b>Power up</b> through the smoke stopper into J1: about 5.0 V at the Teensy's VIN hole (A15) and at chip pin 14 (H07). Then insert the chip (notch left) and the Teensy.</li>
         </ol>
         <p>Never plug in USB while the battery powers the board, unless the VUSB–VIN trace on the Teensy is cut.</p>
       </div>
