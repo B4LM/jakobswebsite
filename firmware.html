@@ -20,6 +20,7 @@
         <a href="parts.html">Parts list</a>
         <a href="esc.html">ESC setup</a>
         <a href="firmware.html" aria-current="page">Firmware</a>
+        <a href="perfboard.html">Perfboard</a>
       </nav>
     </div>
   </header>
@@ -77,6 +78,7 @@
             <tr><td>IMU read</td><td class="note">Library <code>getEvent()</code>: all axes and the range register, I2C 100 kHz, every pass (1.25 ms)</td><td class="note">Only the Y axis, I2C 400 kHz, once per millisecond; Z every 20th read; init retried</td><td class="note">Loop speed, see above</td></tr>
             <tr><td>LED strip</td><td class="note"><code>leds.show()</code> every pass</td><td class="note">Only when the last frame is out (<code>leds.busy()</code>)</td><td class="note">Waiting for the strip slowed the loop once the IMU got faster</td></tr>
             <tr><td>Steering and melty tune</td><td class="note">Fixed step per loop pass</td><td class="note">Rate in degrees per second</td><td class="note">Strength no longer depends on the loop speed</td></tr>
+            <tr><td>Status LED</td><td class="note">Pin 2 switched on in the heading window and while not spinning</td><td class="note">Removed, pins 2, 3 and 5 are free</td><td class="note">LED 11 of the strip shows the heading, brighter</td></tr>
             <tr><td>Libraries</td><td class="note">FastLED in <code>platformio.ini</code> (unused), <code>teensyshot-without-host</code> submodule</td><td class="note">Both removed</td><td class="note"></td></tr>
             <tr><td>Testing</td><td class="note">None</td><td class="note">Build <code>teensy40_bench</code> (laptop as transmitter, <code>tools/bench_transmitter.py</code>) and <code>teensy40_monitor</code> (real receiver), both capped at 20 % throttle, with a USB status line, a DSHOT frame probe on pin 21 and a 5 ms eRPM trace</td><td class="note">Testing on the bench without a spinning robot</td></tr>
             <tr><td>Documentation</td><td class="note">None</td><td class="note"><code>README.md</code> and this website</td><td class="note"></td></tr>
@@ -97,7 +99,7 @@
             <tr><td>Controller</td><td class="note">Teensy 4.0</td><td class="note">Teensy 4.0 (same)</td></tr>
             <tr><td>Accelerometer</td><td class="note">H3LIS331, ±400 g, 1 kHz</td><td class="note">Adafruit H3LIS331 (same type)</td></tr>
             <tr><td>LED strip</td><td class="note">11 × WS2812 on pin 6</td><td class="note">Same strip, through a 74AHCT125 level shifter</td></tr>
-            <tr><td>Status LED</td><td class="note">RGB LED on pins 2, 3, 5</td><td class="note">Same pins; blue now shows the ROS link</td></tr>
+            <tr><td>Status LED</td><td class="note">Red LED on pin 2 as heading marker (RGB LED on pins 2, 3, 5 in the code)</td><td class="note">None: the outermost LED of the strip is the heading marker</td></tr>
             <tr><td>ESCs</td><td class="note">DSHOT in 3D mode, on pins 4 and 8 <span class="tag">to research</span></td><td class="note">Flycolor Raptor Pro 30A with Bluejay</td></tr>
             <tr><td>Motors</td><td class="note"><span class="tag">to research</span></td><td class="note">D3530 1100 KV, 14 poles</td></tr>
             <tr><td>Receiver</td><td class="note">SBUS, at least 10 channels <span class="tag">to research</span></td><td class="note">RadioMaster RP2 V2 (ELRS, SBUS out)</td></tr>
@@ -114,7 +116,7 @@
   <footer class="site-footer">
     <div class="wrap">
       <span>LetItRip_ROS · build notes by Jakob</span>
-      <span>Updated 3 Dec 2026</span>
+      <span>Updated 4 Dec 2026</span>
     </div>
   </footer>
 </body>

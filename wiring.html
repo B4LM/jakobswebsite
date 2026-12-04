@@ -56,6 +56,7 @@
         <a href="parts.html">Parts list</a>
         <a href="esc.html">ESC setup</a>
         <a href="firmware.html">Firmware</a>
+        <a href="perfboard.html">Perfboard</a>
       </nav>
     </div>
   </header>
@@ -72,7 +73,7 @@
       <h2 id="robot">On the robot</h2>
       <figure>
       <div class="sheet">
-        <svg viewBox="0 0 1100 750" role="img" aria-label="Robot wiring: the LiPo goes through the power switch to the two ESCs (VBAT) and to a 5 V regulator. The Teensy 4.0 drives ESC 1 on pin 4 and ESC 2 on pin 8 with DSHOT and reads their telemetry on pins 0 and 7. On the other side it reads the H3LIS331 accelerometer over I2C on pins 18 and 19, the RadioMaster RP2 ELRS receiver (SBUS) on pin 15, the HC-12 radio on pins 16 and 17, drives the RGB LED on pins 2, 3 and 5 and the LED strip on pin 6 through a 74AHCT125 level shifter. A 470 µF capacitor sits across VBAT. Pins 20 and 21 are reserved for a planned distance sensor.">
+        <svg viewBox="0 0 1100 750" role="img" aria-label="Robot wiring: the LiPo goes through the power switch to the two ESCs (VBAT) and to a 5 V regulator. The Teensy 4.0 drives ESC 1 on pin 4 and ESC 2 on pin 8 with DSHOT and reads their telemetry on pins 0 and 7. On the other side it reads the H3LIS331 accelerometer over I2C on pins 18 and 19, the RadioMaster RP2 ELRS receiver (SBUS) on pin 15, the HC-12 radio on pins 16 and 17, drives the LED strip on pin 6 through a 74AHCT125 level shifter. A 470 µF capacitor sits across VBAT. Pins 20 and 21 are reserved for a planned distance sensor.">
           <defs>
             <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
             <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah-p"/></marker>
@@ -179,9 +180,6 @@
           <text class="pin" x="680" y="324" text-anchor="end">15 · RX3</text>
           <text class="pin" x="680" y="414" text-anchor="end">16 · RX4</text>
           <text class="pin" x="680" y="444" text-anchor="end">17 · TX4</text>
-          <text class="pin" x="680" y="514" text-anchor="end">2</text>
-          <text class="pin" x="680" y="534" text-anchor="end">3</text>
-          <text class="pin" x="680" y="554" text-anchor="end">5</text>
           <text class="pin" x="680" y="614" text-anchor="end">6</text>
           <text class="pin" x="680" y="684" text-anchor="end">21 · RX5</text>
           <text class="pin" x="680" y="704" text-anchor="end">20 · TX5</text>
@@ -221,18 +219,6 @@
           <line class="wr" x1="1010" y1="425" x2="1030" y2="425"/>
           <rect class="pill-r" x="1030" y="414" width="46" height="22" rx="11"/>
           <text class="tr" x="1053" y="429" text-anchor="middle">5 V</text>
-
-          <!-- RGB LED -->
-          <line class="w" x1="690" y1="510" x2="798" y2="510" marker-end="url(#a)"/>
-          <text class="lab" x="745" y="505" text-anchor="middle">red</text>
-          <line class="wo" x1="690" y1="530" x2="798" y2="530" marker-end="url(#ao)"/>
-          <text class="lab" x="745" y="525" text-anchor="middle">green</text>
-          <line class="w" x1="690" y1="550" x2="798" y2="550" marker-end="url(#a)"/>
-          <text class="lab" x="745" y="545" text-anchor="middle">blue</text>
-          <rect class="box" x="800" y="490" width="210" height="80" rx="4"/>
-          <text class="t" x="905" y="515" text-anchor="middle">RGB status LED</text>
-          <text class="s" x="905" y="534" text-anchor="middle">red: heading marker</text>
-          <text class="s" x="905" y="552" text-anchor="middle">blue: ROS link active</text>
 
           <!-- LED strip -->
           <line class="w" x1="690" y1="610" x2="710" y2="610" marker-end="url(#a)"/>
@@ -359,9 +345,6 @@
           <tr><td class="mono">17 · TX4</td><td>ROS link out</td><td>HC-12 RX</td><td class="note">For telemetry to the laptop, nothing is sent yet</td></tr>
           <tr><td class="mono">18 · SDA</td><td>I2C data</td><td>Accelerometer SDA</td><td class="note"></td></tr>
           <tr><td class="mono">19 · SCL</td><td>I2C clock</td><td>Accelerometer SCL</td><td class="note"></td></tr>
-          <tr><td class="mono">2</td><td>LED red</td><td>RGB LED via resistor</td><td class="note">Heading marker while spinning</td></tr>
-          <tr><td class="mono">3</td><td>LED green</td><td>RGB LED via resistor</td><td class="note">Set up in code, currently unused</td></tr>
-          <tr><td class="mono">5</td><td>LED blue</td><td>RGB LED via resistor</td><td class="note">On while ROS mode is active and commands arrive</td></tr>
           <tr><td class="mono">6</td><td>LED strip data</td><td>74AHCT125 input 1A (pin 2)</td><td class="note">The level shifter output 1Y (pin 3) drives the strip DIN through 330 Ω with 5 V, see <a href="#ledstrip">LED strip</a></td></tr>
           <tr><td class="mono">21 · RX5</td><td>Reserved</td><td>Distance sensor TX</td><td class="note"><span class="tag">planned</span></td></tr>
           <tr><td class="mono">20 · TX5</td><td>Reserved</td><td>Distance sensor RX</td><td class="note"><span class="tag">planned</span></td></tr>
@@ -407,7 +390,7 @@
       <h2 id="ledstrip">LED strip and level shifter</h2>
       <div class="prose">
         <p>The strip has three wires. <b>+5V</b> and <b>GND</b> go straight to the rails; only <b>DIN</b> carries data, and only that wire goes through the 74AHCT125, which lifts Teensy pin 6 from 3.3 V to 5 V. Go by the printing next to the strip's pads, not by wire colour.</p>
-        <p>The LED next to DIN is LED 1. Mount the strip with DIN towards the spin centre, so LED 11 is the outer one: in both patterns it is the heading marker (magenta or blue between 37° and 67°), the same window as the red status LED, only brighter.</p>
+        <p>The LED next to DIN is LED 1. Mount the strip with DIN towards the spin centre, so LED 11 is the outer one: in both patterns it is the heading marker (magenta or blue between 37° and 67°), which replaces the separate RGB status LED of earlier plans.</p>
       </div>
       <figure>
       <div class="sheet">
@@ -503,7 +486,7 @@
   <footer class="site-footer">
     <div class="wrap">
       <span>LetItRip_ROS · build notes by Jakob</span>
-      <span>Updated 3 Dec 2026</span>
+      <span>Updated 4 Dec 2026</span>
     </div>
   </footer>
 </body>

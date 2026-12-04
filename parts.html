@@ -20,6 +20,7 @@
         <a href="parts.html" aria-current="page">Parts list</a>
         <a href="esc.html">ESC setup</a>
         <a href="firmware.html">Firmware</a>
+        <a href="perfboard.html">Perfboard</a>
       </nav>
     </div>
   </header>
@@ -52,8 +53,13 @@
             <tr><td><a href="https://www.berrybase.at/sn74ahct125n-quad-level-shifter-dil-14">SN74AHCT125N level shifter</a></td><td class="mono">1</td><td><span class="tag ok">have</span></td><td>Berrybase</td><td class="mono">€0.54</td><td class="note">Between pin 6 and the LED strip</td></tr>
             <tr><td><a href="https://www.amazon.de/-/en/dp/B0B395BFSW">AFAIK electrolytic capacitor assortment, 300 pieces</a></td><td class="mono">1 set</td><td><span class="tag ok">have</span></td><td>Amazon.de</td><td class="mono">–</td><td class="note">Use the 470 µF / 50 V one, minus stripe on GND, close to the ESCs</td></tr>
             <tr><td><a href="https://www.amazon.de/dp/B0B8N4V9HW">WS2812B LED strip, 1 m, 144 LEDs/m, IP65</a></td><td class="mono">1</td><td><span class="tag ok">have</span></td><td>Amazon.de</td><td class="mono">–</td><td class="note">Same strip as on the old robot. Cut off 11 LEDs</td></tr>
-            <tr><td>RGB LED, common cathode, 5 mm</td><td class="mono">1</td><td><span class="tag">buy</span></td><td>Amazon.de</td><td class="mono">check shop</td><td class="note">Heading and ROS link indicator</td></tr>
-            <tr><td>Resistors for the RGB LED</td><td class="mono">3</td><td><span class="tag">buy</span></td><td>Amazon.de</td><td class="mono">check shop</td><td class="note">Assortment is fine</td></tr>
+            <tr><td>RGB LED, common cathode, 5 mm</td><td class="mono">1</td><td><span class="tag">not needed</span></td><td>–</td><td class="mono">–</td><td class="note">Replaced by the outermost LED of the strip as heading marker</td></tr>
+            <tr><td>330 Ω resistor for the strip data line</td><td class="mono">1</td><td><span class="tag wip">check first</span></td><td>Amazon.de</td><td class="mono">check shop</td><td class="note">R4 on the perfboard; 220–470 Ω works</td></tr>
+            <tr><td>Perfboard 5 × 7 cm, 24 × 18 holes, double sided</td><td class="mono">1</td><td><span class="tag ok">have</span></td><td>–</td><td class="mono">–</td><td class="note">See <a href="perfboard.html">perfboard layout</a></td></tr>
+            <tr><td>Screw terminals, 5.0 mm pitch</td><td class="mono">4 × 3-pin, 6 × 2-pin</td><td><span class="tag ok">have</span></td><td>–</td><td class="mono">–</td><td class="note">All used on the perfboard, one 2-pin spare</td></tr>
+            <tr><td>Female header 1 × 14 (or a 1 × 40 strip)</td><td class="mono">2</td><td><span class="tag wip">check first</span></td><td>Amazon.de</td><td class="mono">check shop</td><td class="note">Socket for the Teensy</td></tr>
+            <tr><td>DIP-14 socket</td><td class="mono">1</td><td><span class="tag wip">check first</span></td><td>Amazon.de</td><td class="mono">check shop</td><td class="note">For the 74AHCT125</td></tr>
+            <tr><td>Male pin header 1 × 4</td><td class="mono">1</td><td><span class="tag wip">check first</span></td><td>Amazon.de</td><td class="mono">check shop</td><td class="note">H1, for the distance sensor later</td></tr>
             <tr><td><a href="https://www.amazon.de/-/en/dp/B07C92ZRS8">ARCELI HC-12 433 MHz radio (SI4438)</a></td><td class="mono">1</td><td><span class="tag ok">have</span></td><td>Amazon.de</td><td class="mono">–</td><td class="note">Set to <code>AT+P4</code>, channels 1 to 4. Antenna not listed in the box contents</td></tr>
             <tr><td>RadioMaster RP2 V2 ELRS receiver (LBT)</td><td class="mono">1</td><td><span class="tag ok">have</span></td><td>hobbydrone.cz</td><td class="mono">€22.80</td><td class="note">ExpressLRS 2.4 GHz, EU LBT firmware like the Pocket. Built-in ceramic antenna. Set the output to SBUS, see the wiring map</td></tr>
             <tr><td><a href="https://www.amazon.de/-/en/dp/B092VW9Y4J">FlySky FS-A8S receiver (DollaTek)</a></td><td class="mono">1</td><td><span class="tag">not needed</span></td><td>Amazon.de</td><td class="mono">–</td><td class="note">Replaced by the RP2. FlySky receivers cannot bind to the Pocket</td></tr>
@@ -137,7 +143,7 @@
             <tr><td>Amazon.de</td><td>2 HC-12 radios, receiver, capacitors, safety bag, LED strip, TPU filament, threaded inserts, M4 bolts, bearings</td><td class="mono">received</td></tr>
             <tr><td>hobbydrone.cz</td><td>2 ESCs, Pocket transmitter, RP2 receiver, 2 cells for the Pocket</td><td class="mono">received</td></tr>
             <tr><td>RoboFetz</td><td>3S battery</td><td class="mono">received</td></tr>
-            <tr><td>Still to order</td><td>RGB LED, resistors, battery connector, wire, charger if needed</td><td class="mono">Amazon.de</td></tr>
+            <tr><td>Still to order</td><td>330 Ω resistor, Teensy headers, DIP socket, battery connector, wire, charger if needed</td><td class="mono">Amazon.de</td></tr>
           </tbody>
         </table>
       </div>
@@ -147,7 +153,7 @@
   <footer class="site-footer">
     <div class="wrap">
       <span>LetItRip_ROS · build notes by Jakob</span>
-      <span>Updated 3 Dec 2026</span>
+      <span>Updated 4 Dec 2026</span>
     </div>
   </footer>
   <script src="assets/js/parts.js" defer></script>
