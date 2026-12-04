@@ -55,8 +55,8 @@
 
     <section aria-labelledby="layout">
       <h2 id="layout">Layout</h2>
-      <div class="prose"><p>Hole names as printed on the board: columns A–X from left to right and rows 01–18 from bottom to top, read on the parts side. The parts side shows the components; switch to the solder side to see the wires, rails and bridges as they look with the board turned over. The 5 V rail runs along row 17, the GND rail along row 08.</p></div>
-      <div class="pb-board"><svg id="pcb" role="img" aria-label="Perfboard, parts side or solder side: Teensy top left with USB at the left edge, regulator top right, 74AHCT125 below, screw terminals along the top, right and bottom edges, a 5 V rail along row 17, a GND rail along row 08, and header H1 for the distance sensor between Teensy and regulator."></svg></div>
+      <div class="prose"><p>Hole names as printed on the board: columns A–X from left to right and rows 01–18 from bottom to top, read on the parts side. The parts side shows the components; switch to the solder side to see the wires, rails and bridges as they look with the board turned over. The GND rail runs along row 08 from A to W. 5 V has no rail: it runs from the regulator down column P to J5 and the chip, along the bottom edge to J4 (wire 10) and up the left edge to the Teensy's VIN (wire 11). Insulated wires are drawn along the route they should take, at right angles between the holes; none of them crosses another.</p></div>
+      <div class="pb-board"><svg id="pcb" role="img" aria-label="Perfboard, parts side or solder side: Teensy top left with USB at the left edge, IMU top right, regulator below the IMU, 74AHCT125 below the Teensy, screw terminals along the top, right and bottom edges, a GND rail along row 08, and header H1 for the distance sensor in the bottom right corner."></svg></div>
       <div class="pb-controls">
         <label><input type="radio" name="side" value="top" checked> Parts side (front)</label>
         <label><input type="radio" name="side" value="bottom"> Solder side (back, mirrored)</label>
@@ -71,8 +71,10 @@
         <ul>
           <li><b>Screw terminals with 5.0 mm pitch,</b> pins two holes apart. 3.5 mm terminals do not fit the grid.</li>
           <li><b>Teensy orientation:</b> USB at the left edge, so the top row reads VIN, GND, 3V3, 23 … 13 and the bottom row GND, 0 … 12. Compare with the labels on the Teensy's underside.</li>
-          <li><b>Regulator:</b> three pins at Q06, R06 and S06 in the order VOUT, GND, VIN from left to right, the module standing 5 holes tall above them up to row 10. Check the labels on the module before soldering.</li>
-          <li><b>Chip pin 14 (5 V)</b> at H07 sits right next to the GND rail. Its neighbours 13, 12, 10 and 9 are bridged up to the rail; pin 14 must not be.</li>
+          <li><b>Regulator:</b> three pins at R06, S06 and T06 in the order VOUT, GND, VIN from left to right, the module standing 5 holes tall above them up to row 10. Check the labels on the module before soldering.</li>
+          <li><b>Chip turned round:</b> notch to the right, so pin 1 is at N07 (top right), pin 7 (GND) at H07 is bridged up to the rail and pin 14 (5 V) is at N04 (bottom right). Buffer 2 drives the strip; the unused buffers 1, 3 and 4 have their inputs and enables tied to GND.</li>
+          <li><b>HC-12 on Serial5:</b> the HC-12 now uses pins 21 (RX5) and 20 (TX5), so its wires go straight up to J9 and J10, and pins 16 and 17 (Serial4) are free for the distance sensor. The firmware needs <code>ROS_LINK_SERIAL Serial5</code> to match; on the breadboard move the HC-12 wires from 16/17 to 21/20.</li>
+          <li><b>Close neighbours:</b> keep the solder of H06 (LED data) away from H07 (chip GND), and T03 (GND to H1) away from T02 (SBUS).</li>
           <li><b>IMU:</b> its pins go into Q18–V18 and Q12–V12, with VIN at Q12 (bottom left, seen from the parts side). Check the printed pin names on your board before soldering the headers.</li>
         </ul>
       </div>
@@ -94,7 +96,7 @@
           <thead><tr><th>IMU pin</th><th>Hole</th><th>Connects to</th><th>Note</th></tr></thead>
           <tbody>
             <tr><td>VIN</td><td class="mono">Q12</td><td>Teensy 3V3 (C15)</td><td class="note">Wire 1. 3.3 V keeps the I2C lines at Teensy level</td></tr>
-            <tr><td>GND</td><td class="mono">S12</td><td>GND rail (S08)</td><td class="note">Bare bridge down column S</td></tr>
+            <tr><td>GND</td><td class="mono">S12</td><td>GND rail (S08), regulator GND (S06)</td><td class="note">Bare bridge down column S</td></tr>
             <tr><td>SCL</td><td class="mono">T12</td><td>Teensy 19 (H15)</td><td class="note">Wire 3</td></tr>
             <tr><td>SDA</td><td class="mono">U12</td><td>Teensy 18 (I15)</td><td class="note">Wire 2</td></tr>
             <tr><td>3Vo, INT</td><td class="mono">R12, V12</td><td>not connected</td><td class="note"></td></tr>
@@ -107,15 +109,15 @@
 
     <section aria-labelledby="sensor">
       <h2 id="sensor">Later: distance sensor</h2>
-      <div class="prose"><p>Header H1 at U03–U06 (dashed on the board) is kept free for the mapping sensor, e.g. a TFmini-S on Serial5. Solder a 1 × 4 male pin header now; the wires can wait. The TFmini-S runs on 5 V with 3.3 V signals, so it connects straight to the Teensy.</p></div>
+      <div class="prose"><p>Header H1 at W01–W04 (dashed on the board, bottom right corner) is kept free for the mapping sensor, e.g. a TFmini-S on Serial4. Solder a 1 × 4 male pin header and its GND bridge now; the three wires can wait. The TFmini-S runs on 5 V with 3.3 V signals, so it connects straight to the Teensy.</p></div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>H1 pin</th><th>Hole</th><th>Connects to</th><th>Note</th></tr></thead>
           <tbody>
-            <tr><td>5V</td><td class="mono">U06</td><td>J5 receiver 5V (W06)</td><td class="note">Bare bridge; up to about 140 mA</td></tr>
-            <tr><td>GND</td><td class="mono">U05</td><td>J5 receiver GND (W04), GND rail (T08)</td><td class="note">Bare bridge to J5, wire 11 to the rail</td></tr>
-            <tr><td>Sensor TX</td><td class="mono">U04</td><td>Teensy 21, RX5 (F15)</td><td class="note">Wire 20, later. Crossed: output to input</td></tr>
-            <tr><td>Sensor RX</td><td class="mono">U03</td><td>Teensy 20, TX5 (G15)</td><td class="note">Wire 21, later</td></tr>
+            <tr><td>5V</td><td class="mono">W04</td><td>5 V column P (P05)</td><td class="note">Wire 14, later; up to about 140 mA</td></tr>
+            <tr><td>GND</td><td class="mono">W03</td><td>GND column S (S03)</td><td class="note">Bare bridge along row 03</td></tr>
+            <tr><td>Sensor RX</td><td class="mono">W02</td><td>Teensy 17, TX4 (J15)</td><td class="note">Wire 12, later</td></tr>
+            <tr><td>Sensor TX</td><td class="mono">W01</td><td>Teensy 16, RX4 (K15)</td><td class="note">Wire 13, later. Crossed: output to input</td></tr>
           </tbody>
         </table>
       </div>
@@ -125,12 +127,12 @@
       <h2 id="order">Soldering order and first power-up</h2>
       <div class="prose">
         <ol>
-          <li><b>Components,</b> lowest first: R4 (330 Ω) lying flat from B05 to F05, the DIP socket with the notch to the left, the two Teensy headers, the IMU headers (Q18–V18 and Q12–V12), the regulator pins (Q06–S06), H1 (U03–U06), then the screw terminals with their openings facing outwards. Many bridges start at a component pin, so the pins have to be in their holes before any bridge fills a hole with solder.</li>
-          <li><b>Rails:</b> bare tinned wire along row 17 (5 V, columns A–P) and row 08 (GND, columns A–T), on the solder side. No component pins sit in these rows.</li>
-          <li><b>Bare bridges</b> (silver): neighbouring holes joined with a blob of solder over both pads; longer runs such as the GND row H05–O05 with bare wire or a cut-off resistor leg soldered at every pad.</li>
-          <li><b>Insulated wires</b> 1–19 from the list, shortest first (20 and 21 are for the distance sensor later): everything longer than a neighbour hole or crossing other pads and rails. Strip 2–3 mm at each end.</li>
-          <li><b>Check</b> without Teensy and chip: the 5 V rail to the GND rail must not beep, nor VBAT to GND.</li>
-          <li><b>Power up</b> through the smoke stopper into J1: about 5.0 V at the Teensy's VIN hole (A15) and at chip pin 14 (H07). Then insert the chip (notch left) and the Teensy.</li>
+          <li><b>Components,</b> lowest first: R4 (330 Ω) lying flat from C06 to G06, the DIP socket with the notch to the right, the two Teensy headers, the IMU headers (Q18–V18 and Q12–V12), the regulator pins (R06–T06), H1 (W01–W04), then the screw terminals with their openings facing outwards. Many bridges start at a component pin, so the pins have to be in their holes before any bridge fills a hole with solder.</li>
+          <li><b>GND rail:</b> bare tinned wire along row 08 from A08 to the battery terminal at W08, on the solder side. No component pins sit in this row.</li>
+          <li><b>Bare bridges</b> (silver): neighbouring holes joined with a blob of solder over both pads; the longer runs, column P (5 V), column S (GND) and the GND ties under the chip, with bare wire or a cut-off resistor leg soldered at every pad.</li>
+          <li><b>Insulated wires</b> 1–11 from the list (12–14 are for the distance sensor later). Lay each one flat along its drawn route, bent at right angles, so the bundles stay tidy; they may cross the GND rail and bridges, which is fine because they are insulated. Strip 2–3 mm at each end.</li>
+          <li><b>Check</b> without Teensy and chip: 5 V (column P) to the GND rail must not beep, nor VBAT (T06) to GND.</li>
+          <li><b>Power up</b> through the smoke stopper into J1: about 5.0 V at the Teensy's VIN hole (A15) and at chip pin 14 (N04). Then insert the chip (notch right) and the Teensy.</li>
         </ol>
         <p>Never plug in USB while the battery powers the board, unless the VUSB–VIN trace on the Teensy is cut.</p>
       </div>
@@ -150,61 +152,66 @@
 const P = 28, OX = 72, OY = 100, COLS = 24, ROWS = 18;
 const LET = 'ABCDEFGHIJKLMNOPQRSTUVWX';
 const hole = h => LET[h[0] - 1] + String(ROWS + 1 - h[1]).padStart(2, '0');
-const NET = {v5:'5 V', v3:'3.3 V', gnd:'GND', i2c:'I2C (IMU)', uart:'Serial (HC-12, sensor)', sbus:'SBUS (receiver)', dshot:'DSHOT (ESCs)', led:'LED strip data', bat:'Battery'};
+const NET = {v5:'5 V', v3:'3.3 V', gnd:'GND', i2c:'I2C (IMU)', uart:'Serial (HC-12, sensor)', sbus:'SBUS (receiver)', dshot:'DSHOT (ESCs)', led:'LED strip data'};
 const COL = n => `var(--pb-${n})`;
 
-// insulated wires on the solder side, drawn as straight flying wires: [from, to, net, from label, to label, later?]
+// insulated wires on the solder side, routed at right angles between the holes:
+// [points, net, from label, to label, later?]; first and last point are the soldered holes
 const wires = [
-  [[3,4],[17,7],'v3','Teensy 3V3','IMU VIN'],
-  [[9,4],[21,7],'i2c','Teensy 18 (SDA)','IMU SDA'],
-  [[8,4],[20,7],'i2c','Teensy 19 (SCL)','IMU SCL'],
-  [[5,1],[2,4],'gnd','J9 HC-12 GND','Teensy GND (top row)'],
-  [[10,4],[9,1],'uart','Teensy 17 (TX4)','J10 HC-12 RXD'],
-  [[11,4],[7,1],'uart','Teensy 16 (RX4)','J9 HC-12 TXD'],
-  [[12,4],[23,17],'sbus','Teensy 15 (RX3)','J5 receiver SBUS'],
-  [[23,9],[19,13],'bat','J1 battery +','Regulator VIN'],
-  [[17,13],[16,2],'v5','Regulator VOUT','5 V rail'],
-  [[23,13],[16,2],'v5','J5 receiver 5V','5 V rail'],
-  [[21,14],[20,11],'gnd','H1 GND','GND rail'],
-  [[6,10],[9,17],'dshot','Teensy 4','J2 ESC 1 signal'],
-  [[10,10],[14,17],'dshot','Teensy 8','J3 ESC 2 signal'],
-  [[16,17],[16,11],'gnd','J3 ESC 2 GND','GND rail'],
-  [[4,17],[4,11],'gnd','J4 strip GND','GND rail'],
-  [[8,12],[8,2],'v5','Chip pin 14 (VCC)','5 V rail'],
-  [[2,17],[8,12],'v5','J4 strip 5V','Chip pin 14 (VCC)'],
-  [[8,10],[9,15],'led','Teensy 6','Chip pin 2 (1A)'],
-  [[10,15],[2,14],'led','Chip pin 3 (1Y)','R4 (330 Ω)'],
-  [[21,15],[6,4],'uart','H1 sensor TX','Teensy 21 (RX5)',true],
-  [[21,16],[7,4],'uart','H1 sensor RX','Teensy 20 (TX5)',true],
+  [[[3,4],[3,7],[17,7]],'v3','Teensy 3V3','IMU VIN'],
+  [[[9,4],[9,6],[21,6],[21,7]],'i2c','Teensy 18 (SDA)','IMU SDA'],
+  [[[8,4],[8,6.5],[20,6.5],[20,7]],'i2c','Teensy 19 (SCL)','IMU SCL'],
+  [[[4,1],[4,3],[2,3],[2,4]],'gnd','J9 HC-12 GND','Teensy GND (top row)'],
+  [[[8,1],[8,3],[7,3],[7,4]],'uart','J10 HC-12 RXD','Teensy 20 (TX5)'],
+  [[[8,10],[10,12]],'led','Teensy 6','Chip pin 5 (2A)'],
+  [[[6,10],[6,16],[7,16],[7,17]],'dshot','Teensy 4','J2 ESC 1 signal'],
+  [[[10,10],[10,9.5],[14.5,9.5],[14.5,16.5],[13,16.5],[13,17]],'dshot','Teensy 8','J3 ESC 2 signal'],
+  [[[12,4],[12,4.5],[24.5,4.5],[24.5,18.5],[20,18.5],[20,17]],'sbus','Teensy 15 (RX3)','J5 receiver SBUS'],
+  [[[16,18],[1,18]],'v5','5 V at J5','J4 strip 5V'],
+  [[[1,17],[0.5,17],[0.5,5],[1,5]],'v5','J4 strip 5V','Teensy VIN'],
+  [[[10,4],[10,5.5],[23.5,5.5],[23.5,17],[23,17]],'uart','Teensy 17 (TX4)','H1 sensor RX',true],
+  [[[11,4],[11,5],[24,5],[24,18],[23,18]],'uart','Teensy 16 (RX4)','H1 sensor TX',true],
+  [[[16,14],[23,14],[23,15]],'v5','5 V column P','H1 sensor 5V',true],
 ];
 // bare bridges on the solder side, along the hole grid: holes joined in order
 const bridges = [
-  [[1,4],[1,3],[1,2]], [[1,10],[1,11]], [[3,1],[3,2]],
-  [[9,12],[9,11]], [[10,12],[10,11]], [[12,12],[12,11]], [[13,12],[13,11]],
-  [[8,15],[8,14],[9,14],[10,14],[11,14],[12,14],[13,14],[14,14],[15,14],[15,13],[15,12],[15,11]],
-  [[11,15],[11,14]], [[12,15],[12,14]], [[14,15],[14,14]], [[11,17],[11,16],[11,15]],
-  [[6,14],[6,15],[6,16],[6,17]],
-  [[19,7],[19,8],[19,9],[19,10],[19,11]],
-  [[18,13],[18,12],[18,11]],
-  [[23,11],[22,11],[21,11],[20,11]],
-  [[23,13],[22,13],[21,13]],
-  [[23,15],[22,15],[22,14],[21,14]],
+  [[2,1],[1,1],[1,2],[1,3],[1,4],[1,5]],
+  [[6,1],[6,2],[6,3],[6,4]],
+  [[1,10],[1,11]],
+  [[8,12],[8,11]],
+  [[13,12],[13,11]],
+  [[14,12],[14,11]],
+  [[11,11],[11,12],[11,13],[11,14]],
+  [[9,15],[10,15],[10,14],[11,14],[12,14],[13,14],[13,15]],
+  [[12,14],[12,15]],
+  [[9,12],[9,13],[8,13],[7,13]],
+  [[3,13],[3,14],[3,15],[3,16],[3,17]],
+  [[5,11],[5,12],[5,13],[5,14],[5,15],[5,16],[5,17]],
+  [[9,15],[9,16],[9,17]],
+  [[12,15],[12,16],[11,16],[11,17]],
+  [[14,15],[15,15],[16,15]],
+  [[18,13],[17,13],[16,13],[16,14],[16,15],[16,16],[16,17],[16,18]],
+  [[19,7],[19,8],[19,9],[19,10],[19,11],[19,12],[19,13],[19,14],[19,15],[19,16]],
+  [[19,16],[18,16],[18,17]],
+  [[19,16],[20,16],[21,16],[22,16],[23,16]],
+  [[23,13],[22,13],[21,13],[20,13]],
+  [[1,17],[1,18]],
 ];
 // screw terminals: [name, holes, pin labels, on the right edge?]
 const terms = [
-  ['J9 HC-12',[[3,1],[5,1],[7,1]],['5V','GND','TXD'],false],
-  ['J10 HC-12',[[9,1],[11,1]],['RXD','SET'],false],
-  ['J1 battery',[[23,9],[23,11]],['+','−'],true],
-  ['J5 receiver',[[23,13],[23,15],[23,17]],['5V','GND','SBUS'],true],
-  ['J4 LED strip',[[2,17],[4,17],[6,17]],['5V','GND','DIN'],false],
-  ['J2 ESC 1',[[9,17],[11,17]],['SIG','GND'],false],
-  ['J3 ESC 2',[[14,17],[16,17]],['SIG','GND'],false],
+  ['J9 HC-12',[[2,1],[4,1],[6,1]],['5V','GND','TXD'],false],
+  ['J10 HC-12',[[8,1],[10,1]],['RXD','SET'],false],
+  ['J1 battery',[[23,11],[23,13]],['−','+'],true],
+  ['J4 LED strip',[[1,17],[3,17],[5,17]],['5V','DIN','GND'],false],
+  ['J2 ESC 1',[[7,17],[9,17]],['SIG','GND'],false],
+  ['J3 ESC 2',[[11,17],[13,17]],['GND','SIG'],false],
+  ['J5 receiver',[[16,17],[18,17],[20,17]],['5V','GND','SBUS'],false],
 ];
 const imuTop = ['I2','NC','NC','NC','SDO','CS'], imuBot = ['VIN','3Vo','GND','SCL','SDA','INT'];
-const sensor = [[[21,13],'5V'],[[21,14],'GND'],[[21,15],'TX'],[[21,16],'RX']];
+const sensor = [[[23,15],'5V'],[[23,16],'GND'],[[23,17],'RX'],[[23,18],'TX']];
 const teensyTop = ['VIN','GND','3V3','23','22','21','20','19','18','17','16','15','14','13'];
 const teensyBot = ['GND','0','1','2','3','4','5','6','7','8','9','10','11','12'];
-const chipTop = ['14','13','12','11','10','9','8'], chipBot = ['1','2','3','4','5','6','7'];
+const chipTop = ['7','6','5','4','3','2','1'], chipBot = ['8','9','10','11','12','13','14'];  // notch to the right
 
 let side = 'top';
 const X = c => side === 'top' ? OX + (c - 1) * P : OX + (COLS - c) * P;
@@ -242,13 +249,13 @@ function draw() {
   for (const c of [15.5, 23.5]) parts += `<circle cx="${X(c)}" cy="${Y(4)}" r="9" fill="#0c0e2a" stroke="#c9ccc6"/>`;
   parts += t(X(19.5), Y(3.6), 'H3LIS331', 'tname', 'text-anchor="middle"') + t(X(19.5), Y(3.6) + 16, 'IMU', 'pin', 'text-anchor="middle"');
   // regulator: 3 pins in a row, module 5 holes long above them
-  parts += `<rect ${span(17, 19, 13)} y="${Y(9) - 12}" height="${4 * P + 24}" rx="3" fill="#1d3f75"/>`;
-  parts += t(X(18), Y(10) + 2, 'Pololu', 'tname', 'text-anchor="middle"') + t(X(18), Y(10) + 18, 'S13V20F5', 'pin', 'text-anchor="middle"');
+  parts += `<rect ${span(18, 20, 13)} y="${Y(9) - 12}" height="${4 * P + 24}" rx="3" fill="#1d3f75"/>`;
+  parts += t(X(19), Y(10) + 2, 'Pololu', 'tname', 'text-anchor="middle"') + t(X(19), Y(10) + 18, 'S13V20F5', 'pin', 'text-anchor="middle"');
   parts += `<rect ${span(8, 14, 12)} y="${Y(12) - 9}" height="${3 * P + 18}" rx="3" fill="#232726"/>`;
-  parts += `<path d="M${X(8) - sg() * 12} ${Y(13.5) - 8}a8 8 0 0 ${back ? 0 : 1} 0 16" fill="#127a3f"/>`;
+  parts += `<path d="M${X(14) + sg() * 12} ${Y(13.5) - 8}a8 8 0 0 ${back ? 1 : 0} 0 16" fill="#127a3f"/>`;  // notch on the right
   parts += t((X(8) + X(14)) / 2, Y(13.5) + 4, '74AHCT125', 'tname', 'text-anchor="middle"');
-  parts += `<rect ${span(2, 6, -6)} y="${Y(14) - 6}" height="12" rx="5" fill="#d9b98c"/>` + t((X(2) + X(6)) / 2, Y(14) - 10, 'R4 330 Ω', 'silk', 'text-anchor="middle"');
-  parts += `<rect ${span(21, 21, 9)} y="${Y(13) - 10}" height="${3 * P + 20}" rx="2" fill="#1c1f1d" stroke="#f2f5ef" stroke-dasharray="3 3"/>`;
+  parts += `<rect ${span(3, 7, -6)} y="${Y(13) - 6}" height="12" rx="5" fill="#d9b98c"/>` + t((X(3) + X(7)) / 2, Y(13) - 10, 'R4 330 Ω', 'silk', 'text-anchor="middle"');
+  parts += `<rect ${span(23, 23, 9)} y="${Y(15) - 10}" height="${3 * P + 20}" rx="2" fill="#1c1f1d" stroke="#f2f5ef" stroke-dasharray="3 3"/>`;
   sensor.forEach(([h]) => parts += `<rect x="${X(h[0]) - 5}" y="${Y(h[1]) - 5}" width="10" height="10" fill="#c9a227"/>`);
   for (const [name, holes, labels, right] of terms) {
     if (right) parts += `<rect x="${back ? X(23) - 24 : X(23) - 16}" y="${Y(holes[0][1]) - 18}" width="40" height="${Y(holes[holes.length - 1][1]) - Y(holes[0][1]) + 36}" rx="3" fill="#2a6fd6"/>`;
@@ -263,11 +270,11 @@ function draw() {
   teensyBot.forEach((n, i) => lab += t(X(i + 1), Y(10) - 12, n, 'pin', 'text-anchor="middle"'));
   imuTop.forEach((n, i) => lab += t(X(17 + i), Y(1) + 20, n, 'pin', 'text-anchor="middle"'));
   imuBot.forEach((n, i) => lab += t(X(17 + i), Y(7) - 12, n, 'pin', 'text-anchor="middle"'));
-  ['OUT','GND','VIN'].forEach((n, i) => lab += t(X(17 + i), Y(13) + 20, n, 'pin', 'text-anchor="middle"'));
+  ['OUT','GND','VIN'].forEach((n, i) => lab += t(X(18 + i), Y(13) + 20, n, 'pin', 'text-anchor="middle"'));
   chipTop.forEach((n, i) => lab += t(X(8 + i), Y(12) - 10, n, 'pin', 'text-anchor="middle"'));
   chipBot.forEach((n, i) => lab += t(X(8 + i), Y(15) + 20, n, 'pin', 'text-anchor="middle"'));
   sensor.forEach(([h, n]) => lab += t(X(h[0]) - sg() * 12, Y(h[1]) + 4, n, 'pin', `text-anchor="${back ? 'start' : 'end'}"`));
-  lab += t(X(21), Y(16) + 24, 'H1 sensor', 'pin', 'text-anchor="middle"');
+  lab += t(X(23) - sg() * 30, Y(14.6), 'H1 sensor', 'pin', `text-anchor="${back ? 'start' : 'end'}"`);
   for (const [name, holes, labels, right] of terms) {
     holes.forEach((h, i) => lab += right
       ? t(X(h[0]) + sg() * 30, Y(h[1]) + 4, labels[i], 'outer', `text-anchor="${back ? 'end' : 'start'}"`)
@@ -280,19 +287,20 @@ function draw() {
 
   // solder side: rails and bare bridges on the hole grid
   let br = `<g id="bridges" opacity="${back ? 1 : .18}">`;
-  for (const [r, c1, col] of [[2, 16, 'var(--pb-v5)'], [11, 20, 'var(--pb-gnd)']])
-    br += `<path d="M${X(1)} ${Y(r)}H${X(c1)}" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/><path d="M${X(1)} ${Y(r)}H${X(c1)}" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`;
+  br += `<path d="M${X(1)} ${Y(11)}H${X(23)}" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/><path d="M${X(1)} ${Y(11)}H${X(23)}" stroke="var(--pb-gnd)" stroke-width="5" stroke-linecap="round"/>`;
   for (const b of bridges) br += `<polyline points="${b.map(h => X(h[0]) + ',' + Y(h[1])).join(' ')}" fill="none" stroke="#e9ecef" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
   br += '</g>';
-  // insulated wires: straight lines from hole to hole, so they never look like a bridge
+  // insulated wires: right-angled runs between the holes, numbered on their longest run
   let wg = '<g id="wiregroup">';
   wires.forEach((w, i) => {
-    const x1 = X(w[0][0]), y1 = Y(w[0][1]), x2 = X(w[1][0]), y2 = Y(w[1][1]);
-    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dash = w[5] ? 'stroke-dasharray="7 5"' : '';
-    wg += `<g class="wire" data-i="${i}" opacity="${back ? 1 : .15}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
-      <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${COL(w[2])}" stroke-width="3.5" stroke-linecap="round" ${dash}/>
-      <circle cx="${x1}" cy="${y1}" r="4" fill="${COL(w[2])}" stroke="#fff"/><circle cx="${x2}" cy="${y2}" r="4" fill="${COL(w[2])}" stroke="#fff"/>
-      <circle cx="${mx}" cy="${my}" r="9.5" fill="${COL(w[2])}" stroke="#fff" stroke-width="1.5"/>${t(mx, my + 3.5, i + 1, 'pin', 'text-anchor="middle" style="fill:#ffffff;font-weight:600"')}</g>`;
+    const pts = w[0].map(h => [X(h[0]), Y(h[1])]), pl = pts.map(p => p.join(',')).join(' ');
+    const [a, b] = pts.slice(1).map((p, k) => [pts[k], p]).sort((u, v) => Math.hypot(v[1][0] - v[0][0], v[1][1] - v[0][1]) - Math.hypot(u[1][0] - u[0][0], u[1][1] - u[0][1]))[0];
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dash = w[4] ? 'stroke-dasharray="7 5"' : '';
+    const [p0, p1] = [pts[0], pts[pts.length - 1]], c = COL(w[1]);
+    wg += `<g class="wire" data-i="${i}" opacity="${back ? 1 : .15}"><polyline points="${pl}" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="${pl}" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" ${dash}/>
+      <circle cx="${p0[0]}" cy="${p0[1]}" r="4" fill="${c}" stroke="#fff"/><circle cx="${p1[0]}" cy="${p1[1]}" r="4" fill="${c}" stroke="#fff"/>
+      <circle cx="${mx}" cy="${my}" r="9.5" fill="${c}" stroke="#fff" stroke-width="1.5"/>${t(mx, my + 3.5, i + 1, 'pin', 'text-anchor="middle" style="fill:#ffffff;font-weight:600"')}</g>`;
   });
   wg += '</g>';
 
@@ -304,13 +312,13 @@ function draw() {
 document.getElementById('legend').innerHTML = Object.entries(NET).map(([k, v]) => `<span><i style="background:${COL(k)}"></i>${v}</span>`).join('')
   + '<span><i style="background:#c9ccc6"></i>Bare bridge (on the hole grid)</span>'
   + '<span><i style="background:repeating-linear-gradient(90deg,var(--pb-uart) 0 7px,transparent 7px 12px)"></i>Later: distance sensor</span>';
-const KEY = 'letitrip-perfboard-done-v2';
+const KEY = 'letitrip-perfboard-done-v3';
 let done = {};
 try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { done = {}; }
 const tb = document.querySelector('#wires tbody');
 tb.innerHTML = wires.map((w, i) => `<tr data-i="${i}" class="${done[i] ? 'done' : ''}"><td class="n">${i + 1}</td>
-  <td>${w[3]} <b class="hole">${hole(w[0])}</b></td><td>${w[4]} <b class="hole">${hole(w[1])}</b></td>
-  <td><span class="dot" style="background:${COL(w[2])}"></span>${NET[w[2]]}${w[5] ? ' · later' : ''}</td>
+  <td>${w[2]} <b class="hole">${hole(w[0][0])}</b></td><td>${w[3]} <b class="hole">${hole(w[0][w[0].length - 1])}</b></td>
+  <td><span class="dot" style="background:${COL(w[1])}"></span>${NET[w[1]]}${w[4] ? ' · later' : ''}</td>
   <td><input type="checkbox" class="ok" id="w${i}" aria-label="Wire ${i + 1} soldered" ${done[i] ? 'checked' : ''}></td></tr>`).join('');
 tb.addEventListener('change', e => { const tr = e.target.closest('tr'); const i = tr.dataset.i;
   done[i] = e.target.checked; tr.classList.toggle('done', e.target.checked);

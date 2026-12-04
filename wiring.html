@@ -73,7 +73,7 @@
       <h2 id="robot">On the robot</h2>
       <figure>
       <div class="sheet">
-        <svg viewBox="0 0 1100 750" role="img" aria-label="Robot wiring: the LiPo goes through the power switch to the two ESCs (VBAT) and to a 5 V regulator. The Teensy 4.0 drives ESC 1 on pin 4 and ESC 2 on pin 8 with DSHOT and reads their telemetry on pins 0 and 7. On the other side it reads the H3LIS331 accelerometer over I2C on pins 18 and 19, the RadioMaster RP2 ELRS receiver (SBUS) on pin 15, the HC-12 radio on pins 16 and 17, drives the LED strip on pin 6 through a 74AHCT125 level shifter. A 470 µF capacitor sits across VBAT. Pins 20 and 21 are reserved for a planned distance sensor.">
+        <svg viewBox="0 0 1100 750" role="img" aria-label="Robot wiring: the LiPo goes through the power switch to the two ESCs (VBAT) and to a 5 V regulator. The Teensy 4.0 drives ESC 1 on pin 4 and ESC 2 on pin 8 with DSHOT and reads their telemetry on pins 0 and 7. On the other side it reads the H3LIS331 accelerometer over I2C on pins 18 and 19, the RadioMaster RP2 ELRS receiver (SBUS) on pin 15, the HC-12 radio on pins 21 and 20, drives the LED strip on pin 6 through a 74AHCT125 level shifter. A 470 µF capacitor sits across VBAT. Pins 16 and 17 are reserved for a planned distance sensor.">
           <defs>
             <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
             <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah-p"/></marker>
@@ -178,11 +178,11 @@
           <text class="pin" x="680" y="234" text-anchor="end">18 · SDA</text>
           <text class="pin" x="680" y="259" text-anchor="end">19 · SCL</text>
           <text class="pin" x="680" y="324" text-anchor="end">15 · RX3</text>
-          <text class="pin" x="680" y="414" text-anchor="end">16 · RX4</text>
-          <text class="pin" x="680" y="444" text-anchor="end">17 · TX4</text>
+          <text class="pin" x="680" y="414" text-anchor="end">21 · RX5</text>
+          <text class="pin" x="680" y="444" text-anchor="end">20 · TX5</text>
           <text class="pin" x="680" y="614" text-anchor="end">6</text>
-          <text class="pin" x="680" y="684" text-anchor="end">21 · RX5</text>
-          <text class="pin" x="680" y="704" text-anchor="end">20 · TX5</text>
+          <text class="pin" x="680" y="684" text-anchor="end">16 · RX4</text>
+          <text class="pin" x="680" y="704" text-anchor="end">17 · TX4</text>
 
           <!-- accelerometer -->
           <line class="wr" x1="690" y1="200" x2="800" y2="200"/>
@@ -341,13 +341,13 @@
           <tr><td class="mono">0 · RX1</td><td>ESC 1 telemetry in</td><td>ESC 1 telemetry wire</td><td class="note"><span class="tag check">check PCB</span> 115200 baud</td></tr>
           <tr><td class="mono">7 · RX2</td><td>ESC 2 telemetry in</td><td>ESC 2 telemetry wire</td><td class="note"><span class="tag check">check PCB</span> 115200 baud</td></tr>
           <tr><td class="mono">15 · RX3</td><td>SBUS in</td><td>RP2 TX pad</td><td class="note">RP2 serial protocol set to SBUS. Inversion is handled by the SBUS library. RP2 RX stays unconnected</td></tr>
-          <tr><td class="mono">16 · RX4</td><td>ROS link in</td><td>HC-12 TX</td><td class="note"><span class="tag check">check PCB</span> 9600 baud</td></tr>
-          <tr><td class="mono">17 · TX4</td><td>ROS link out</td><td>HC-12 RX</td><td class="note">For telemetry to the laptop, nothing is sent yet</td></tr>
+          <tr><td class="mono">21 · RX5</td><td>ROS link in</td><td>HC-12 TX</td><td class="note">9600 baud. Serial5 since the perfboard layout; it was Serial4 (16, 17) before</td></tr>
+          <tr><td class="mono">20 · TX5</td><td>ROS link out</td><td>HC-12 RX</td><td class="note">For telemetry to the laptop, nothing is sent yet</td></tr>
           <tr><td class="mono">18 · SDA</td><td>I2C data</td><td>Accelerometer SDA</td><td class="note"></td></tr>
           <tr><td class="mono">19 · SCL</td><td>I2C clock</td><td>Accelerometer SCL</td><td class="note"></td></tr>
           <tr><td class="mono">6</td><td>LED strip data</td><td>74AHCT125 input 1A (pin 2)</td><td class="note">The level shifter output 1Y (pin 3) drives the strip DIN through 330 Ω with 5 V, see <a href="#ledstrip">LED strip</a></td></tr>
-          <tr><td class="mono">21 · RX5</td><td>Reserved</td><td>Distance sensor TX</td><td class="note"><span class="tag">planned</span></td></tr>
-          <tr><td class="mono">20 · TX5</td><td>Reserved</td><td>Distance sensor RX</td><td class="note"><span class="tag">planned</span></td></tr>
+          <tr><td class="mono">16 · RX4</td><td>Reserved</td><td>Distance sensor TX</td><td class="note"><span class="tag">planned</span></td></tr>
+          <tr><td class="mono">17 · TX4</td><td>Reserved</td><td>Distance sensor RX</td><td class="note"><span class="tag">planned</span></td></tr>
         </tbody>
       </table>
     </div>
@@ -469,7 +469,7 @@
     <section aria-labelledby="checks">
       <h2 id="checks">Before you solder</h2>
       <ul class="checks">
-      <li>Check that your PCB routes the ESC telemetry wires to pins 0 and 7 and breaks out pins 16 and 17 for the HC-12. Those are the connections the existing code cannot confirm.</li>
+      <li>Check that your PCB routes the ESC telemetry wires to pins 0 and 7 and breaks out pins 21 and 20 for the HC-12. Those are the connections the existing code cannot confirm.</li>
       <li>If an ESC has its own 5 V output (BEC), use either that or the separate regulator for the 5 V rail, not both.</li>
       <li>Solder the 470 µF capacitor (at least 35 V, low ESR) across VBAT as close to the ESCs as possible, with the stripe (minus) on GND. It absorbs the voltage spikes the ESCs cause.</li>
       <li>Wire the 74AHCT125 (DIL-14): pin 14 to 5 V, pin 7 to GND, pin 1 (1OE) to GND, pin 2 (1A) from Teensy pin 6, pin 3 (1Y) through 330 Ω to the strip DIN. Tie the unused inputs (pins 5, 9, 12) and enable pins (4, 10, 13) to GND.</li>
