@@ -71,7 +71,7 @@
         <ul>
           <li><b>Screw terminals with 5.0 mm pitch,</b> pins two holes apart. 3.5 mm terminals do not fit the grid.</li>
           <li><b>Teensy orientation:</b> USB at the left edge, so the top row reads VIN, GND, 3V3, 23 … 13 and the bottom row GND, 0 … 12. Compare with the labels on the Teensy's underside.</li>
-          <li><b>Pololu pin order</b> is drawn as VIN, GND, VOUT, EN. Read the labels on the regulator and move wires 5 and 11–13 to match.</li>
+          <li><b>Regulator:</b> three pins at Q10, R10 and S10 in the order VOUT, GND, VIN from left to right, the module standing 5 holes tall above them up to row 14. Check the labels on the module before soldering.</li>
           <li><b>Chip pin 14 (5 V)</b> at H07 sits right next to the GND rail. Its neighbours 13, 12, 10 and 9 are bridged up to the rail; pin 14 must not be.</li>
           <li>Keep the IMU wires short (15–20 cm at most, twisted): I2C runs at 400 kHz.</li>
         </ul>
@@ -146,9 +146,9 @@ const wires = [
   [[12,4],[23,13],'sbus','Teensy 15 (RX3)','J5 receiver SBUS'],
   [[23,9],[21,2],'v5','J5 receiver 5V','5 V rail'],
   [[23,11],[21,11],'gnd','J5 receiver GND','GND rail'],
-  [[23,4],[17,9],'bat','J1 battery +','Regulator VIN'],
+  [[23,4],[19,9],'bat','J1 battery +','Regulator VIN'],
   [[23,6],[18,9],'gnd','J1 battery −','Regulator GND'],
-  [[19,9],[19,2],'v5','Regulator VOUT','5 V rail'],
+  [[17,9],[17,2],'v5','Regulator VOUT','5 V rail'],
   [[6,10],[9,17],'dshot','Teensy 4','J2 ESC 1 signal'],
   [[10,10],[14,17],'dshot','Teensy 8','J3 ESC 2 signal'],
   [[16,17],[16,11],'gnd','J3 ESC 2 GND','GND rail'],
@@ -220,8 +220,9 @@ function draw() {
   parts += `<rect ${span(1, 14, 16)} y="${Y(4) - 14}" height="${6 * P + 28}" rx="4" fill="#0d4f8b"/>`;
   parts += `<rect x="${back ? X(1) + 8 : X(1) - 30}" y="${Y(7) - 18}" width="22" height="36" rx="3" fill="#b8bec4"/>`;
   parts += t((X(1) + X(14)) / 2, Y(7) + 5, 'Teensy 4.0', 'tname', 'text-anchor="middle"');
-  parts += `<rect ${span(17, 20, 16)} y="${Y(3) - 8}" height="${6 * P + 18}" rx="3" fill="#1d3f75"/>`;
-  parts += t((X(17) + X(20)) / 2, Y(5), 'Pololu', 'tname', 'text-anchor="middle"') + t((X(17) + X(20)) / 2, Y(5) + 16, 'S13V20F5', 'pin', 'text-anchor="middle"');
+  // regulator: 3 pins in a row, module 5 holes long above them
+  parts += `<rect ${span(17, 19, 13)} y="${Y(5) - 12}" height="${4 * P + 24}" rx="3" fill="#1d3f75"/>`;
+  parts += t(X(18), Y(6) + 2, 'Pololu', 'tname', 'text-anchor="middle"') + t(X(18), Y(6) + 18, 'S13V20F5', 'pin', 'text-anchor="middle"');
   parts += `<rect ${span(8, 14, 12)} y="${Y(12) - 9}" height="${3 * P + 18}" rx="3" fill="#232726"/>`;
   parts += `<path d="M${X(8) - sg() * 12} ${Y(13.5) - 8}a8 8 0 0 ${back ? 0 : 1} 0 16" fill="#127a3f"/>`;
   parts += t((X(8) + X(14)) / 2, Y(13.5) + 4, '74AHCT125', 'tname', 'text-anchor="middle"');
@@ -239,7 +240,7 @@ function draw() {
   let lab = '<g id="plabels">';
   teensyTop.forEach((n, i) => lab += t(X(i + 1), Y(4) + 20, n, 'pin', 'text-anchor="middle"'));
   teensyBot.forEach((n, i) => lab += t(X(i + 1), Y(10) - 12, n, 'pin', 'text-anchor="middle"'));
-  ['VIN','GND','OUT','EN'].forEach((n, i) => lab += t(X(17 + i), Y(9) - 12, n, 'pin', 'text-anchor="middle"'));
+  ['OUT','GND','VIN'].forEach((n, i) => lab += t(X(17 + i), Y(9) - 12, n, 'pin', 'text-anchor="middle"'));
   chipTop.forEach((n, i) => lab += t(X(8 + i), Y(12) - 10, n, 'pin', 'text-anchor="middle"'));
   chipBot.forEach((n, i) => lab += t(X(8 + i), Y(15) + 20, n, 'pin', 'text-anchor="middle"'));
   sensor.forEach(([h, n]) => lab += t(X(h[0]) - sg() * 12, Y(h[1]) + 4, n, 'pin', `text-anchor="${back ? 'start' : 'end'}"`));
