@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="assets/css/site.css">
   <style>
   /* perfboard drawing; net colours read on the green board in both themes */
-  :root { --pb-v5: #e0382b; --pb-gnd: #2b2f2d; --pb-i2c: #8a5cd6; --pb-uart: #1594c4; --pb-sbus: #0f9e8a; --pb-dshot: #e07b12; --pb-led: #c4a000; --pb-bat: #b3261e; }
+  :root { --pb-v5: #e0382b; --pb-gnd: #2b2f2d; --pb-i2c: #8a5cd6; --pb-uart: #1594c4; --pb-sbus: #0f9e8a; --pb-dshot: #e07b12; --pb-led: #c4a000; --pb-bat: #b3261e; --pb-text: var(--fg); }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --pb-gnd: #c9d1cc; } }
   :root[data-theme="dark"] { --pb-gnd: #c9d1cc; }
   .pb-board { overflow-x: auto; background: var(--panel-strong); border: 1px solid var(--border); border-radius: 6px; padding: 14px; }
@@ -25,6 +25,7 @@
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
   .small { font-size: 13px; color: var(--muted); }
   #wires td.n { font-family: var(--mono); }
+  .hole { font: 600 13px var(--mono); white-space: nowrap; }
   #wires tr.done td { opacity: .45; text-decoration: line-through; }
   #wires tr.hl td { background: var(--rail-bg); }
   .prose ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
@@ -54,11 +55,11 @@
 
     <section aria-labelledby="layout">
       <h2 id="layout">Layout</h2>
-      <div class="prose"><p>Seen from the parts side. Columns 1–24 run left to right, rows 1–18 top to bottom; holes in the lists are given as column,row. Insulated wires run on the bottom side, the 5 V rail along row 2 and the GND rail along row 11.</p></div>
-      <div class="pb-board"><svg id="pcb" role="img" aria-label="Perfboard seen from the parts side: Teensy top left with USB at the left edge, regulator top right, 74AHCT125 below, screw terminals along the top, right and bottom edges, a 5 V rail along row 2, a GND rail along row 11, and header H1 for the distance sensor between Teensy and regulator."></svg></div>
+      <div class="prose"><p>Hole names as printed on the board: columns A–X from left to right and rows 01–18 from bottom to top, read on the parts side. The parts side shows the components; switch to the solder side to see the wires, rails and bridges as they look with the board turned over. The 5 V rail runs along row 17, the GND rail along row 08.</p></div>
+      <div class="pb-board"><svg id="pcb" role="img" aria-label="Perfboard, parts side or solder side: Teensy top left with USB at the left edge, regulator top right, 74AHCT125 below, screw terminals along the top, right and bottom edges, a 5 V rail along row 17, a GND rail along row 08, and header H1 for the distance sensor between Teensy and regulator."></svg></div>
       <div class="pb-controls">
-        <label><input type="checkbox" id="showWires" checked> Insulated wires</label>
-        <label><input type="checkbox" id="showBridges" checked> Bare bridges and rails</label>
+        <label><input type="radio" name="side" value="top" checked> Parts side (front)</label>
+        <label><input type="radio" name="side" value="bottom"> Solder side (back, mirrored)</label>
         <label><input type="checkbox" id="showLabels" checked> Pin labels</label>
       </div>
       <div class="legend" id="legend"></div>
@@ -71,7 +72,7 @@
           <li><b>Screw terminals with 5.0 mm pitch,</b> pins two holes apart. 3.5 mm terminals do not fit the grid.</li>
           <li><b>Teensy orientation:</b> USB at the left edge, so the top row reads VIN, GND, 3V3, 23 … 13 and the bottom row GND, 0 … 12. Compare with the labels on the Teensy's underside.</li>
           <li><b>Pololu pin order</b> is drawn as VIN, GND, VOUT, EN. Read the labels on the regulator and move wires 5 and 11–13 to match.</li>
-          <li><b>Chip pin 14 (5 V)</b> at 8,12 sits right under the GND rail. Its neighbours 13, 12, 10 and 9 are bridged up to the rail; pin 14 must not be.</li>
+          <li><b>Chip pin 14 (5 V)</b> at H07 sits right next to the GND rail. Its neighbours 13, 12, 10 and 9 are bridged up to the rail; pin 14 must not be.</li>
           <li>Keep the IMU wires short (15–20 cm at most, twisted): I2C runs at 400 kHz.</li>
         </ul>
       </div>
@@ -87,15 +88,15 @@
 
     <section aria-labelledby="sensor">
       <h2 id="sensor">Later: distance sensor</h2>
-      <div class="prose"><p>Header H1 in column 15, rows 5–8 (dashed on the board) is kept free for the mapping sensor, e.g. a TFmini-S on Serial5. Solder a 1 × 4 male pin header now; the wires can wait. The TFmini-S runs on 5 V with 3.3 V signals, so it connects straight to the Teensy.</p></div>
+      <div class="prose"><p>Header H1 at O11–O14 (dashed on the board) is kept free for the mapping sensor, e.g. a TFmini-S on Serial5. Solder a 1 × 4 male pin header now; the wires can wait. The TFmini-S runs on 5 V with 3.3 V signals, so it connects straight to the Teensy.</p></div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>H1 pin</th><th>Hole</th><th>Connects to</th><th>Note</th></tr></thead>
           <tbody>
-            <tr><td>5V</td><td class="mono">15,5</td><td>5 V rail (15,2)</td><td class="note">Up to about 140 mA</td></tr>
-            <tr><td>GND</td><td class="mono">15,6</td><td>Regulator GND (18,9)</td><td class="note"></td></tr>
-            <tr><td>Sensor TX</td><td class="mono">15,7</td><td>Teensy 21, RX5 (6,4)</td><td class="note">Crossed: output to input</td></tr>
-            <tr><td>Sensor RX</td><td class="mono">15,8</td><td>Teensy 20, TX5 (7,4)</td><td class="note"></td></tr>
+            <tr><td>5V</td><td class="mono">O14</td><td>5 V rail (O17)</td><td class="note">Up to about 140 mA</td></tr>
+            <tr><td>GND</td><td class="mono">O13</td><td>Regulator GND (R10)</td><td class="note"></td></tr>
+            <tr><td>Sensor TX</td><td class="mono">O12</td><td>Teensy 21, RX5 (F15)</td><td class="note">Crossed: output to input</td></tr>
+            <tr><td>Sensor RX</td><td class="mono">O11</td><td>Teensy 20, TX5 (G15)</td><td class="note"></td></tr>
           </tbody>
         </table>
       </div>
@@ -105,9 +106,9 @@
       <h2 id="order">Soldering order and first power-up</h2>
       <div class="prose">
         <ol>
-          <li><b>Rails:</b> bare wire along row 2 (5 V) and row 11 (GND), columns 1–21, on the bottom side.</li>
-          <li><b>Bare bridges</b> shown in silver, including the GND row under the chip socket (row 14, columns 8–15).</li>
-          <li><b>Low parts:</b> R4 (330 Ω) lying flat on row 14, the DIP socket with the notch to the left.</li>
+          <li><b>Rails:</b> bare wire along row 17 (5 V) and row 08 (GND), columns A–U, on the solder side.</li>
+          <li><b>Bare bridges</b> shown in silver, including the GND row under the chip socket (row 05, H–O).</li>
+          <li><b>Low parts:</b> R4 (330 Ω) lying flat from B05 to F05, the DIP socket with the notch to the left.</li>
           <li><b>Headers:</b> the two Teensy rows, the regulator pins, and H1 for the distance sensor.</li>
           <li><b>Screw terminals,</b> wire openings facing outwards.</li>
           <li><b>Insulated wires</b> 1–21 from the list, shortest first.</li>
@@ -127,12 +128,15 @@
   </footer>
 <script>
 {
-const P = 28, OX = 64, OY = 46, COLS = 24, ROWS = 18;
-const X = c => OX + (c - 1) * P, Y = r => OY + (r - 1) * P;
+// Perfboard drawing. Internal coordinates: column 1..24 left to right on the parts side,
+// row 1..18 top to bottom. Shown with the board's own names: A..X and 01..18 bottom to top.
+const P = 28, OX = 72, OY = 100, COLS = 24, ROWS = 18;
+const LET = 'ABCDEFGHIJKLMNOPQRSTUVWX';
+const hole = h => LET[h[0] - 1] + String(ROWS + 1 - h[1]).padStart(2, '0');
 const NET = {v5:'5 V', gnd:'GND', i2c:'I2C (IMU)', uart:'Serial (HC-12)', sbus:'SBUS (receiver)', dshot:'DSHOT (ESCs)', led:'LED strip data', bat:'Battery'};
 const COL = n => `var(--pb-${n})`;
 
-// insulated wires: [from hole, to hole, net, from label, to label]
+// insulated wires on the solder side: [from, to, net, from label, to label]
 const wires = [
   [[3,4],[13,1],'i2c','Teensy 3V3','J7 IMU 3V3'],
   [[9,4],[17,1],'i2c','Teensy 18 (SDA)','J7 IMU SDA'],
@@ -156,7 +160,7 @@ const wires = [
   [[8,10],[9,15],'led','Teensy 6','Chip pin 2 (1A)'],
   [[10,15],[2,14],'led','Chip pin 3 (1Y)','R4 (330 Ω)'],
 ];
-// bare bridges on the bottom side: list of holes joined in order
+// bare bridges on the solder side: holes joined in order
 const bridges = [
   [[1,4],[1,3],[1,2]], [[1,10],[1,11]], [[3,1],[3,2]], [[18,9],[18,10],[18,11]],
   [[9,12],[9,11]], [[10,12],[10,11]], [[12,12],[12,11]], [[13,12],[13,11]],
@@ -164,7 +168,7 @@ const bridges = [
   [[11,15],[11,14]], [[12,15],[12,14]], [[14,15],[14,14]], [[11,17],[11,16],[11,15]],
   [[6,14],[6,15],[6,16],[6,17]],
 ];
-// screw terminals: [name, holes, labels, vertical?]
+// screw terminals: [name, holes, pin labels, on the right edge?]
 const terms = [
   ['J9 HC-12',[[3,1],[5,1],[7,1]],['5V','GND','TXD'],false],
   ['J10 HC-12',[[9,1],[11,1]],['RXD','SET'],false],
@@ -177,124 +181,137 @@ const terms = [
   ['J2 ESC 1',[[9,17],[11,17]],['SIG','GND'],false],
   ['J3 ESC 2',[[14,17],[16,17]],['SIG','GND'],false],
 ];
-// distance sensor header for later (TFmini-S on Serial5): [hole, label]
+// distance sensor header for later (TFmini-S on Serial5)
 const sensor = [[[15,5],'5V'],[[15,6],'GND'],[[15,7],'TX'],[[15,8],'RX']];
-const later = [
-  [[15,5],[15,2],'5 V rail'], [[15,6],[18,9],'Regulator GND'],
-  [[15,7],[6,4],'Teensy 21 (RX5)'], [[15,8],[7,4],'Teensy 20 (TX5)'],
-];
+const later = [[[15,5],[15,2]], [[15,6],[18,9]], [[15,7],[6,4]], [[15,8],[7,4]]];
 const teensyTop = ['VIN','GND','3V3','23','22','21','20','19','18','17','16','15','14','13'];
 const teensyBot = ['GND','0','1','2','3','4','5','6','7','8','9','10','11','12'];
 const chipTop = ['14','13','12','11','10','9','8'], chipBot = ['1','2','3','4','5','6','7'];
 
-const s = document.getElementById('pcb');
-const W = OX + (COLS - 1) * P + 70, H = OY + (ROWS - 1) * P + 64;
-s.setAttribute('viewBox', `0 0 ${W} ${H}`);
+let side = 'top';
+const X = c => side === 'top' ? OX + (c - 1) * P : OX + (COLS - c) * P;
+const Y = r => OY + (r - 1) * P;
+const sg = () => side === 'top' ? 1 : -1;
+// x, width of a box spanning two columns, grown by pad on both sides
+const span = (c0, c1, pad) => { const a = Math.min(X(c0), X(c1)) - pad, b = Math.max(X(c0), X(c1)) + pad; return `x="${a}" width="${b - a}"`; };
 const t = (x, y, txt, cls, extra = '') => `<text x="${x}" y="${y}" class="${cls}" ${extra}>${txt}</text>`;
-const route = (a, b) => { const mx = X(a[0]), my = Y(a[1]), nx = X(b[0]), ny = Y(b[1]); return `M${mx} ${my}L${nx} ${my}L${nx} ${ny}`; };
+const route = (a, b) => `M${X(a[0])} ${Y(a[1])}L${X(b[0])} ${Y(a[1])}L${X(b[0])} ${Y(b[1])}`;
+const W = OX + (COLS - 1) * P + OX, H = OY + (ROWS - 1) * P + 82;
 
-let g = `<style>
-  .silk{fill:#f2f5ef;font:600 11px 'IBM Plex Mono',monospace}.pin{fill:#dfe6df;font:500 10px 'IBM Plex Mono',monospace}
-  .tname{fill:#ffffff;font:600 12px 'IBM Plex Sans',sans-serif}.num{fill:#e8f0e8;font:500 10px 'IBM Plex Mono',monospace}
-</style>`;
-// board
-g += `<rect x="${OX - 34}" y="${OY - 30}" width="${(COLS - 1) * P + 68}" height="${(ROWS - 1) * P + 60}" rx="6" fill="#127a3f"/>`;
-for (let c = 1; c <= COLS; c++) for (let r = 1; r <= ROWS; r++)
-  g += `<circle cx="${X(c)}" cy="${Y(r)}" r="6.5" fill="#c9ccc6"/><circle cx="${X(c)}" cy="${Y(r)}" r="2.8" fill="#0c3d22"/>`;
-for (let c = 1; c <= COLS; c += 1) if (c % 2 === 1 || c === COLS) g += t(X(c), OY - 18, c, 'num', 'text-anchor="middle"');
-for (let r = 1; r <= ROWS; r++) g += t(OX - 22, Y(r) + 3.5, r, 'num', 'text-anchor="end"');
+const s = document.getElementById('pcb');
+s.setAttribute('viewBox', `0 0 ${W} ${H}`);
 
-// rails and bridges
-let br = `<g id="bridges"><path d="M${X(1)} ${Y(2)}H${X(21)}" stroke="var(--v5)" stroke-width="5" stroke-linecap="round" opacity=".85"/>
-  <path d="M${X(1)} ${Y(11)}H${X(21)}" stroke="#1f2421" stroke-width="5" stroke-linecap="round" opacity=".9"/>`;
-for (const b of bridges) br += `<polyline points="${b.map(h => X(h[0]) + ',' + Y(h[1])).join(' ')}" fill="none" stroke="#e9ecef" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
-br += t(X(21) + 12, Y(2) + 4, '5 V', 'silk') + t(X(21) + 12, Y(11) + 4, 'GND', 'silk') + '</g>';
+function draw() {
+  const back = side === 'bottom';
+  let g = `<style>
+    .silk{fill:#f2f5ef;font:600 11px 'IBM Plex Mono',monospace}.pin{fill:#dfe6df;font:500 10px 'IBM Plex Mono',monospace}
+    .tname{fill:#ffffff;font:600 12px 'IBM Plex Sans',sans-serif}.axis{fill:var(--pb-text);font:600 11px 'IBM Plex Mono',monospace}
+    .outer{fill:var(--pb-text);font:500 11px 'IBM Plex Mono',monospace}
+  </style>`;
+  // board, holes and the board's own column and row names
+  g += `<rect x="${OX - 34}" y="${OY - 30}" width="${(COLS - 1) * P + 68}" height="${(ROWS - 1) * P + 60}" rx="6" fill="${back ? '#0f6a37' : '#127a3f'}"/>`;
+  for (let c = 1; c <= COLS; c++) for (let r = 1; r <= ROWS; r++)
+    g += `<circle cx="${X(c)}" cy="${Y(r)}" r="6.5" fill="#c9ccc6"/><circle cx="${X(c)}" cy="${Y(r)}" r="2.8" fill="#0c3d22"/>`;
+  for (let c = 1; c <= COLS; c++) { g += t(X(c), 24, LET[c - 1], 'axis', 'text-anchor="middle"') + t(X(c), H - 8, LET[c - 1], 'axis', 'text-anchor="middle"'); }
+  for (let r = 1; r <= ROWS; r++) { const n = String(ROWS + 1 - r).padStart(2, '0');
+    g += t(16, Y(r) + 4, n, 'axis', 'text-anchor="middle"') + t(W - 16, Y(r) + 4, n, 'axis', 'text-anchor="middle"'); }
+  g += t(W / 2, 46, back ? 'solder side (back), mirrored: as you see it with the board turned over' : 'parts side (front)', 'outer', 'text-anchor="middle"');
 
-// parts
-let parts = '';
-// Teensy
-parts += `<rect x="${X(1) - 16}" y="${Y(4) - 14}" width="${13 * P + 30}" height="${6 * P + 28}" rx="4" fill="#0d4f8b" opacity=".93"/>`;
-parts += `<rect x="${X(1) - 30}" y="${Y(7) - 18}" width="22" height="36" rx="3" fill="#b8bec4"/>`;
-parts += t(X(7.5), Y(7) + 5, 'Teensy 4.0', 'tname', 'text-anchor="middle"') + t(X(1) - 19, Y(7) + 30, 'USB', 'silk', 'text-anchor="middle"');
-let plabels = '<g id="plabels">';
-teensyTop.forEach((n, i) => plabels += t(X(i + 1), Y(4) + 20, n, 'pin', 'text-anchor="middle"'));
-teensyBot.forEach((n, i) => plabels += t(X(i + 1), Y(10) - 12, n, 'pin', 'text-anchor="middle"'));
-// regulator
-parts += `<rect x="${X(16.5)}" y="${Y(3) - 8}" width="${4.6 * P}" height="${6 * P + 18}" rx="3" fill="#1d3f75" opacity=".93"/>`;
-parts += t(X(18.8), Y(5), 'Pololu', 'tname', 'text-anchor="middle"') + t(X(18.8), Y(5) + 16, 'S13V20F5', 'pin', 'text-anchor="middle"');
-['VIN','GND','OUT','EN'].forEach((n, i) => plabels += t(X(17 + i), Y(9) - 12, n, 'pin', 'text-anchor="middle"'));
-// chip
-parts += `<rect x="${X(8) - 12}" y="${Y(12) - 9}" width="${6 * P + 24}" height="${3 * P + 18}" rx="3" fill="#232726"/>`;
-parts += `<path d="M${X(8) - 12} ${Y(13.5) - 8}a8 8 0 0 1 0 16" fill="#127a3f"/>`;
-parts += t(X(11), Y(13.5) + 4, '74AHCT125', 'tname', 'text-anchor="middle"');
-chipTop.forEach((n, i) => plabels += t(X(8 + i), Y(12) - 10, n, 'pin', 'text-anchor="middle"'));
-chipBot.forEach((n, i) => plabels += t(X(8 + i), Y(15) + 20, n, 'pin', 'text-anchor="middle"'));
-// strip data resistor
-parts += `<rect x="${X(2) + 6}" y="${Y(14) - 6}" width="${4 * P - 12}" height="12" rx="5" fill="#d9b98c"/>` + t(X(4), Y(14) - 10, 'R4 330 Ω', 'silk', 'text-anchor="middle"');
-// screw terminals
-for (const [name, holes, labels, vert] of terms) {
-  const xs = holes.map(h => X(h[0])), ys = holes.map(h => Y(h[1]));
-  const x0 = Math.min(...xs) - 18, x1 = Math.max(...xs) + 18, y0 = Math.min(...ys) - 18, y1 = Math.max(...ys) + 18;
-  parts += vert ? `<rect x="${xs[0] - 16}" y="${y0}" width="40" height="${y1 - y0}" rx="3" fill="#2a6fd6"/>`
-               : `<rect x="${x0}" y="${ys[0] - (holes[0][1] === 1 ? 28 : 12)}" width="${x1 - x0}" height="40" rx="3" fill="#2a6fd6"/>`;
-  holes.forEach((h, i) => { parts += `<circle cx="${X(h[0])}" cy="${Y(h[1])}" r="7" fill="#9fb4d4" stroke="#123e7a"/>`;
-    plabels += vert ? t(X(h[0]) + 30, Y(h[1]) + 4, labels[i], 'pin', 'style="fill:var(--fg)"')
-                    : t(X(h[0]), holes[0][1] === 1 ? Y(h[1]) - 13 : Y(h[1]) + 22, labels[i], 'pin', 'text-anchor="middle" style="fill:#ffffff"'); });
-  const lx = vert ? X(24) + 34 : (x0 + x1) / 2, ly = vert ? (y0 + y1) / 2 : (holes[0][1] === 1 ? OY - 42 : Y(18) + 34);
-  plabels += vert ? t(lx, ly, name, 'pin', `text-anchor="middle" transform="rotate(90 ${lx} ${ly})" style="fill:var(--fg)"`)
-                  : t(lx, ly, name, 'pin', 'text-anchor="middle" style="fill:var(--fg)"');
+  // parts on the front
+  let parts = `<g id="parts" opacity="${back ? .22 : 1}">`;
+  parts += `<rect ${span(1, 14, 16)} y="${Y(4) - 14}" height="${6 * P + 28}" rx="4" fill="#0d4f8b"/>`;
+  parts += `<rect x="${back ? X(1) + 8 : X(1) - 30}" y="${Y(7) - 18}" width="22" height="36" rx="3" fill="#b8bec4"/>`;
+  parts += t((X(1) + X(14)) / 2, Y(7) + 5, 'Teensy 4.0', 'tname', 'text-anchor="middle"');
+  parts += `<rect ${span(17, 20, 16)} y="${Y(3) - 8}" height="${6 * P + 18}" rx="3" fill="#1d3f75"/>`;
+  parts += t((X(17) + X(20)) / 2, Y(5), 'Pololu', 'tname', 'text-anchor="middle"') + t((X(17) + X(20)) / 2, Y(5) + 16, 'S13V20F5', 'pin', 'text-anchor="middle"');
+  parts += `<rect ${span(8, 14, 12)} y="${Y(12) - 9}" height="${3 * P + 18}" rx="3" fill="#232726"/>`;
+  parts += `<path d="M${X(8) - sg() * 12} ${Y(13.5) - 8}a8 8 0 0 ${back ? 0 : 1} 0 16" fill="#127a3f"/>`;
+  parts += t((X(8) + X(14)) / 2, Y(13.5) + 4, '74AHCT125', 'tname', 'text-anchor="middle"');
+  parts += `<rect ${span(2, 6, -6)} y="${Y(14) - 6}" height="12" rx="5" fill="#d9b98c"/>` + t((X(2) + X(6)) / 2, Y(14) - 10, 'R4 330 Ω', 'silk', 'text-anchor="middle"');
+  parts += `<rect ${span(15, 15, 9)} y="${Y(5) - 10}" height="${3 * P + 20}" rx="2" fill="#1c1f1d" stroke="#f2f5ef" stroke-dasharray="3 3"/>`;
+  sensor.forEach(([h]) => parts += `<rect x="${X(h[0]) - 5}" y="${Y(h[1]) - 5}" width="10" height="10" fill="#c9a227"/>`);
+  for (const [name, holes, labels, right] of terms) {
+    if (right) parts += `<rect x="${back ? X(23) - 24 : X(23) - 16}" y="${Y(holes[0][1]) - 18}" width="40" height="${Y(holes[holes.length - 1][1]) - Y(holes[0][1]) + 36}" rx="3" fill="#2a6fd6"/>`;
+    else parts += `<rect ${span(holes[0][0], holes[holes.length - 1][0], 18)} y="${holes[0][1] === 1 ? Y(1) - 28 : Y(17) - 12}" height="40" rx="3" fill="#2a6fd6"/>`;
+    holes.forEach(h => parts += `<circle cx="${X(h[0])}" cy="${Y(h[1])}" r="7" fill="#9fb4d4" stroke="#123e7a"/>`);
+  }
+  parts += '</g>';
+
+  // labels, always readable
+  let lab = '<g id="plabels">';
+  teensyTop.forEach((n, i) => lab += t(X(i + 1), Y(4) + 20, n, 'pin', 'text-anchor="middle"'));
+  teensyBot.forEach((n, i) => lab += t(X(i + 1), Y(10) - 12, n, 'pin', 'text-anchor="middle"'));
+  ['VIN','GND','OUT','EN'].forEach((n, i) => lab += t(X(17 + i), Y(9) - 12, n, 'pin', 'text-anchor="middle"'));
+  chipTop.forEach((n, i) => lab += t(X(8 + i), Y(12) - 10, n, 'pin', 'text-anchor="middle"'));
+  chipBot.forEach((n, i) => lab += t(X(8 + i), Y(15) + 20, n, 'pin', 'text-anchor="middle"'));
+  sensor.forEach(([h, n]) => lab += t(X(h[0]) - sg() * 12, Y(h[1]) + 4, n, 'pin', `text-anchor="${back ? 'start' : 'end'}"`));
+  lab += t(X(15), Y(9) + 2, 'H1 later', 'pin', 'text-anchor="middle"');
+  for (const [name, holes, labels, right] of terms) {
+    holes.forEach((h, i) => lab += right
+      ? t(X(h[0]) + sg() * 30, Y(h[1]) + 4, labels[i], 'outer', `text-anchor="${back ? 'end' : 'start'}"`)
+      : t(X(h[0]), holes[0][1] === 1 ? Y(h[1]) - 13 : Y(h[1]) + 22, labels[i], 'pin', 'text-anchor="middle" style="fill:#ffffff"'));
+    if (right) { const lx = X(24) + sg() * 40, ly = (Y(holes[0][1]) + Y(holes[holes.length - 1][1])) / 2;
+      lab += t(lx, ly, name, 'outer', `text-anchor="middle" transform="rotate(${back ? -90 : 90} ${lx} ${ly})"`); }
+    else lab += t((X(holes[0][0]) + X(holes[holes.length - 1][0])) / 2, holes[0][1] === 1 ? OY - 38 : Y(18) + 38, name, 'outer', 'text-anchor="middle"');
+  }
+  lab += '</g>';
+
+  // solder side: rails, bridges, wires
+  let br = `<g id="bridges" opacity="${back ? 1 : .18}">`;
+  for (const [r, col] of [[2, 'var(--pb-v5)'], [11, 'var(--pb-gnd)']])
+    br += `<path d="M${X(1)} ${Y(r)}H${X(21)}" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/><path d="M${X(1)} ${Y(r)}H${X(21)}" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`;
+  for (const b of bridges) br += `<polyline points="${b.map(h => X(h[0]) + ',' + Y(h[1])).join(' ')}" fill="none" stroke="#e9ecef" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  br += t(X(21) + sg() * 12, Y(2) + 4, '5 V rail', 'silk', `text-anchor="${back ? 'end' : 'start'}"`) + t(X(21) + sg() * 12, Y(11) + 4, 'GND rail', 'silk', `text-anchor="${back ? 'end' : 'start'}"`) + '</g>';
+  let wg = '<g id="wiregroup">';
+  for (const w of later) wg += `<path class="later" d="${route(w[0], w[1])}" fill="none" stroke="#9aa7a0" stroke-width="2.5" stroke-dasharray="6 4" opacity="${back ? .9 : .15}"/>`;
+  wires.forEach((w, i) => {
+    const mx = (X(w[0][0]) + X(w[1][0])) / 2, my = Y(w[0][1]);
+    wg += `<g class="wire" data-i="${i}" opacity="${back ? 1 : .15}"><path d="${route(w[0], w[1])}" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linejoin="round"/>
+      <path d="${route(w[0], w[1])}" fill="none" stroke="${COL(w[2])}" stroke-width="3.5" stroke-linejoin="round"/>
+      <circle cx="${X(w[0][0])}" cy="${Y(w[0][1])}" r="4" fill="${COL(w[2])}" stroke="#fff"/><circle cx="${X(w[1][0])}" cy="${Y(w[1][1])}" r="4" fill="${COL(w[2])}" stroke="#fff"/>
+      <circle cx="${mx}" cy="${my}" r="9.5" fill="${COL(w[2])}" stroke="#fff" stroke-width="1.5"/>${t(mx, my + 3.5, i + 1, 'pin', 'text-anchor="middle" style="fill:#ffffff;font-weight:600"')}</g>`;
+  });
+  wg += '</g>';
+
+  s.innerHTML = back ? g + parts + br + wg + lab : g + br + wg + parts + lab;
+  document.getElementById('plabels').style.display = document.getElementById('showLabels').checked ? '' : 'none';
+  bindWires();
 }
-// distance sensor header
-parts += `<rect x="${X(15) - 9}" y="${Y(5) - 10}" width="18" height="${3 * P + 20}" rx="2" fill="#1c1f1d" stroke="#f2f5ef" stroke-dasharray="3 3"/>`;
-sensor.forEach(([h, n]) => { parts += `<rect x="${X(h[0]) - 5}" y="${Y(h[1]) - 5}" width="10" height="10" fill="#c9a227"/>`;
-  plabels += t(X(h[0]) - 12, Y(h[1]) + 4, n, 'pin', 'text-anchor="end"'); });
-plabels += t(X(15), Y(9) + 2, 'H1 later', 'pin', 'text-anchor="middle"');
-let lg = '<g id="latergroup">';
-for (const w of later) lg += `<path d="${route(w[0], w[1])}" fill="none" stroke="#9aa7a0" stroke-width="2.5" stroke-dasharray="6 4" stroke-linejoin="round"/>`;
-lg += '</g>';
-plabels += '</g>';
 
-// wires
-let wg = '<g id="wiregroup">';
-wires.forEach((w, i) => {
-  const mid = [(X(w[0][0]) + X(w[1][0])) / 2, Y(w[0][1])];
-  wg += `<g class="wire" data-i="${i}"><path d="${route(w[0], w[1])}" fill="none" stroke="${COL(w[2])}" stroke-width="3" stroke-linejoin="round" opacity=".9"/>
-    <circle cx="${X(w[0][0])}" cy="${Y(w[0][1])}" r="3.5" fill="${COL(w[2])}"/><circle cx="${X(w[1][0])}" cy="${Y(w[1][1])}" r="3.5" fill="${COL(w[2])}"/>
-    <circle cx="${mid[0]}" cy="${mid[1]}" r="9" fill="${COL(w[2])}"/>${t(mid[0], mid[1] + 3.5, i + 1, 'pin', 'text-anchor="middle" style="fill:#ffffff;font-weight:600"')}</g>`;
-});
-wg += '</g>';
-
-s.innerHTML = g + br + parts + lg + wg + plabels;
-
-// legend
+// legend and wiring list
 document.getElementById('legend').innerHTML = Object.entries(NET).map(([k, v]) => `<span><i style="background:${COL(k)}"></i>${v}</span>`).join('')
   + '<span><i style="background:#c9ccc6"></i>Bare bridge</span>'
   + '<span><i style="background:repeating-linear-gradient(90deg,#9aa7a0 0 6px,transparent 6px 10px)"></i>Later: distance sensor</span>';
-
-// table with ticks remembered in this browser
-const KEY = 'letitrip-site-perfboard-done';
+const KEY = 'letitrip-perfboard-done';
 let done = {};
 try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { done = {}; }
-const fmt = h => `${h[0]},${h[1]}`;
 const tb = document.querySelector('#wires tbody');
 tb.innerHTML = wires.map((w, i) => `<tr data-i="${i}" class="${done[i] ? 'done' : ''}"><td class="n">${i + 1}</td>
-  <td>${w[3]} <span class="small">(${fmt(w[0])})</span></td><td>${w[4]} <span class="small">(${fmt(w[1])})</span></td>
+  <td>${w[3]} <b class="hole">${hole(w[0])}</b></td><td>${w[4]} <b class="hole">${hole(w[1])}</b></td>
   <td><span class="dot" style="background:${COL(w[2])}"></span>${NET[w[2]]}</td>
   <td><input type="checkbox" class="ok" id="w${i}" aria-label="Wire ${i + 1} soldered" ${done[i] ? 'checked' : ''}></td></tr>`).join('');
 tb.addEventListener('change', e => { const tr = e.target.closest('tr'); const i = tr.dataset.i;
   done[i] = e.target.checked; tr.classList.toggle('done', e.target.checked);
   try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (err) {} });
-const wireEls = [...s.querySelectorAll('.wire')];
-const focus = i => { wireEls.forEach(el => el.style.opacity = i === null || el.dataset.i === String(i) ? '1' : '.12');
+
+let wireEls = [];
+const base = () => side === 'bottom' ? '1' : '.15';
+const focus = i => { wireEls.forEach(el => el.setAttribute('opacity', i === null ? base() : (el.dataset.i === String(i) ? '1' : (side === 'bottom' ? '.15' : '.06'))));
   tb.querySelectorAll('tr').forEach(tr => tr.classList.toggle('hl', tr.dataset.i === String(i))); };
+function bindWires() {
+  wireEls = [...s.querySelectorAll('.wire')];
+  wireEls.forEach(el => el.addEventListener('mouseenter', () => focus(el.dataset.i)));
+}
 tb.addEventListener('mouseover', e => { const tr = e.target.closest('tr'); if (tr) focus(tr.dataset.i); });
 tb.addEventListener('mouseleave', () => focus(null));
-wireEls.forEach(el => el.addEventListener('mouseenter', () => focus(el.dataset.i)));
 s.addEventListener('mouseleave', () => focus(null));
 
-for (const [id, gid] of [['showWires', 'wiregroup'], ['showWires', 'latergroup'], ['showBridges', 'bridges'], ['showLabels', 'plabels']])
-  document.getElementById(id).addEventListener('change', e => { document.getElementById(gid).style.display = e.target.checked ? '' : 'none'; });
+for (const r of document.querySelectorAll('input[name="side"]'))
+  r.addEventListener('change', e => { side = e.target.value; draw(); });
+document.getElementById('showLabels').addEventListener('change', e => { document.getElementById('plabels').style.display = e.target.checked ? '' : 'none'; });
+draw();
 }
+
 </script>
 </body>
 </html>
