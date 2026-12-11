@@ -70,7 +70,7 @@
       <div class="prose">
         <ul>
           <li><b>Screw terminals with 5.0 mm pitch,</b> pins two holes apart. 3.5 mm terminals do not fit the grid.</li>
-          <li><b>Teensy orientation:</b> USB at the left edge, so the top row reads VIN, GND, 3V3, 23 … 13 and the bottom row GND, 0 … 12. Compare with the labels on the Teensy's underside.</li>
+          <li><b>Teensy orientation:</b> USB at the left edge, so the top row reads VIN, GND, 3V3, 23 … 13 and the bottom row GND, 0 … 12. Compare with the labels on the Teensy's underside. Wire 15 joins its two GND pins (B15 to A09) on the board, so the HC-12's ground (wire 4) reaches the rail without relying on the Teensy.</li>
           <li><b>Regulator:</b> three pins at R04, S04 and T04 in the order VOUT, GND, VIN from left to right, the module standing 5 holes tall above them up to row 08. VOUT and VIN are joined to row 06 by bare bridges (R04–R06, T04–T06), where the 5 V and battery paths start; GND sits on the column S bridge. Keep the solder of R05 and T05 away from S05 (GND). Check the labels on the module before soldering.</li>
           <li><b>Chip turned round:</b> notch to the right, so pin 1 is at N07 (top right), pin 7 (GND) at H07 is bridged up to the rail and pin 14 (5 V) is at N04 (bottom right). Buffer 2 drives the strip; the unused buffers 1, 3 and 4 have their inputs and enables tied to GND.</li>
           <li><b>HC-12 on Serial5:</b> the HC-12 now uses pins 21 (RX5) and 20 (TX5), so its wires go straight up to J9 and J10, and pins 16 and 17 (Serial4) are free for the distance sensor. The firmware needs <code>ROS_LINK_SERIAL Serial5</code> to match; on the breadboard move the HC-12 wires from 16/17 to 21/20.</li>
@@ -130,7 +130,7 @@
           <li><b>Components,</b> lowest first: R4 (330 Ω) lying flat from C06 to G06, the DIP socket with the notch to the right, the two Teensy headers, the IMU headers (Q17–V17 and Q12–V12), the regulator pins (R04–T04), H1 (W01–W04), then the screw terminals with their openings facing outwards. Many bridges start at a component pin, so the pins have to be in their holes before any bridge fills a hole with solder.</li>
           <li><b>GND rail:</b> bare tinned wire along row 08 from A08 to the battery terminal at W08, on the solder side. No component pins sit in this row.</li>
           <li><b>Bare bridges</b> (silver): neighbouring holes joined with a blob of solder over both pads; the longer runs, column P (5 V), column S (GND) and the GND ties under the chip, with bare wire or a cut-off resistor leg soldered at every pad.</li>
-          <li><b>Insulated wires</b> 1–11 from the list (12–14 are for the distance sensor later). Lay each one flat along its drawn route, bent at right angles, so the bundles stay tidy; they may cross the GND rail and bridges, which is fine because they are insulated. Strip 2–3 mm at each end.</li>
+          <li><b>Insulated wires</b> 1–11 and 15 from the list (12–14 are for the distance sensor later). Lay each one flat along its drawn route, bent at right angles, so the bundles stay tidy; they may cross the GND rail and bridges, which is fine because they are insulated. Strip 2–3 mm at each end.</li>
           <li><b>Check</b> without Teensy and chip: 5 V (column P) to the GND rail must not beep, nor VBAT (T06) to GND.</li>
           <li><b>Power up</b> through the smoke stopper into J1: about 5.0 V at the Teensy's VIN hole (A15) and at chip pin 14 (N04). Then insert the chip (notch right) and the Teensy.</li>
         </ol>
@@ -172,6 +172,7 @@ const wires = [
   [[[10,4],[10,5.5],[23.5,5.5],[23.5,17],[23,17]],'uart','Teensy 17 (TX4)','H1 sensor RX',true],
   [[[11,4],[11,5],[24,5],[24,18],[23,18]],'uart','Teensy 16 (RX4)','H1 sensor TX',true],
   [[[16,14],[23,14],[23,15]],'v5','5 V column P','H1 sensor 5V',true],
+  [[[2,4],[2,9],[1,9],[1,10]],'gnd','Teensy GND (top row)','Teensy GND (bottom row)'],  // added: the two GND pins were not connected on the built board
 ];
 // bare bridges on the solder side, along the hole grid: holes joined in order
 const bridges = [
