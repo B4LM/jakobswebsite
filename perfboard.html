@@ -71,7 +71,7 @@
         <ul>
           <li><b>Screw terminals with 5.0 mm pitch,</b> pins two holes apart. 3.5 mm terminals do not fit the grid.</li>
           <li><b>Teensy orientation:</b> USB at the left edge, so the top row reads VIN, GND, 3V3, 23 … 13 and the bottom row GND, 0 … 12. Compare with the labels on the Teensy's underside.</li>
-          <li><b>Regulator:</b> three pins at R06, S06 and T06 in the order VOUT, GND, VIN from left to right, the module standing 5 holes tall above them up to row 10. Check the labels on the module before soldering.</li>
+          <li><b>Regulator:</b> three pins at R04, S04 and T04 in the order VOUT, GND, VIN from left to right, the module standing 5 holes tall above them up to row 08. VOUT and VIN are joined to row 06 by bare bridges (R04–R06, T04–T06), where the 5 V and battery paths start; GND sits on the column S bridge. Keep the solder of R05 and T05 away from S05 (GND). Check the labels on the module before soldering.</li>
           <li><b>Chip turned round:</b> notch to the right, so pin 1 is at N07 (top right), pin 7 (GND) at H07 is bridged up to the rail and pin 14 (5 V) is at N04 (bottom right). Buffer 2 drives the strip; the unused buffers 1, 3 and 4 have their inputs and enables tied to GND.</li>
           <li><b>HC-12 on Serial5:</b> the HC-12 now uses pins 21 (RX5) and 20 (TX5), so its wires go straight up to J9 and J10, and pins 16 and 17 (Serial4) are free for the distance sensor. The firmware needs <code>ROS_LINK_SERIAL Serial5</code> to match; on the breadboard move the HC-12 wires from 16/17 to 21/20.</li>
           <li><b>Close neighbours:</b> keep the solder of H06 (LED data) away from H07 (chip GND), and T03 (GND to H1) away from T02 (SBUS).</li>
@@ -96,7 +96,7 @@
           <thead><tr><th>IMU pin</th><th>Hole</th><th>Connects to</th><th>Note</th></tr></thead>
           <tbody>
             <tr><td>VIN</td><td class="mono">Q12</td><td>Teensy 3V3 (C15)</td><td class="note">Wire 1. 3.3 V keeps the I2C lines at Teensy level</td></tr>
-            <tr><td>GND</td><td class="mono">S12</td><td>GND rail (S08), regulator GND (S06)</td><td class="note">Bare bridge down column S</td></tr>
+            <tr><td>GND</td><td class="mono">S12</td><td>GND rail (S08), regulator GND (S04)</td><td class="note">Bare bridge down column S</td></tr>
             <tr><td>SCL</td><td class="mono">T12</td><td>Teensy 19 (H15)</td><td class="note">Wire 3</td></tr>
             <tr><td>SDA</td><td class="mono">U12</td><td>Teensy 18 (I15)</td><td class="note">Wire 2</td></tr>
             <tr><td>3Vo, INT</td><td class="mono">R12, V12</td><td>not connected</td><td class="note"></td></tr>
@@ -127,7 +127,7 @@
       <h2 id="order">Soldering order and first power-up</h2>
       <div class="prose">
         <ol>
-          <li><b>Components,</b> lowest first: R4 (330 Ω) lying flat from C06 to G06, the DIP socket with the notch to the right, the two Teensy headers, the IMU headers (Q17–V17 and Q12–V12), the regulator pins (R06–T06), H1 (W01–W04), then the screw terminals with their openings facing outwards. Many bridges start at a component pin, so the pins have to be in their holes before any bridge fills a hole with solder.</li>
+          <li><b>Components,</b> lowest first: R4 (330 Ω) lying flat from C06 to G06, the DIP socket with the notch to the right, the two Teensy headers, the IMU headers (Q17–V17 and Q12–V12), the regulator pins (R04–T04), H1 (W01–W04), then the screw terminals with their openings facing outwards. Many bridges start at a component pin, so the pins have to be in their holes before any bridge fills a hole with solder.</li>
           <li><b>GND rail:</b> bare tinned wire along row 08 from A08 to the battery terminal at W08, on the solder side. No component pins sit in this row.</li>
           <li><b>Bare bridges</b> (silver): neighbouring holes joined with a blob of solder over both pads; the longer runs, column P (5 V), column S (GND) and the GND ties under the chip, with bare wire or a cut-off resistor leg soldered at every pad.</li>
           <li><b>Insulated wires</b> 1–11 from the list (12–14 are for the distance sensor later). Lay each one flat along its drawn route, bent at right angles, so the bundles stay tidy; they may cross the GND rail and bridges, which is fine because they are insulated. Strip 2–3 mm at each end.</li>
@@ -195,6 +195,8 @@ const bridges = [
   [[19,16],[18,16],[18,17]],
   [[19,16],[20,16],[21,16],[22,16],[23,16]],
   [[23,13],[22,13],[21,13],[20,13]],
+  [[18,13],[18,14],[18,15]],  // regulator pins sit on row 04: VOUT bridged up to R06
+  [[20,13],[20,14],[20,15]],  // and VIN up to T06
   [[1,17],[1,18]],
 ];
 // screw terminals: [name, holes, pin labels, on the right edge?]
@@ -248,9 +250,9 @@ function draw() {
   parts += `<rect ${span(15, 24, 12)} y="${Y(2) - 9}" height="${5 * P + 18}" rx="4" fill="#1b1d4a"/>`;
   for (const c of [15.5, 23.5]) parts += `<circle cx="${X(c)}" cy="${Y(4.5)}" r="9" fill="#0c0e2a" stroke="#c9ccc6"/>`;
   parts += t(X(19.5), Y(4.1), 'H3LIS331', 'tname', 'text-anchor="middle"') + t(X(19.5), Y(4.1) + 16, 'IMU', 'pin', 'text-anchor="middle"');
-  // regulator: 3 pins in a row, module 5 holes long above them
-  parts += `<rect ${span(18, 20, 13)} y="${Y(9) - 12}" height="${4 * P + 24}" rx="3" fill="#1d3f75"/>`;
-  parts += t(X(19), Y(10) + 2, 'Pololu', 'tname', 'text-anchor="middle"') + t(X(19), Y(10) + 18, 'S13V20F5', 'pin', 'text-anchor="middle"');
+  // regulator: 3 pins in a row on row 04, module 5 holes long above them
+  parts += `<rect ${span(18, 20, 13)} y="${Y(11) - 12}" height="${4 * P + 24}" rx="3" fill="#1d3f75"/>`;
+  parts += t(X(19), Y(12) + 2, 'Pololu', 'tname', 'text-anchor="middle"') + t(X(19), Y(12) + 18, 'S13V20F5', 'pin', 'text-anchor="middle"');
   parts += `<rect ${span(8, 14, 12)} y="${Y(12) - 9}" height="${3 * P + 18}" rx="3" fill="#232726"/>`;
   parts += `<path d="M${X(14) + sg() * 12} ${Y(13.5) - 8}a8 8 0 0 ${back ? 1 : 0} 0 16" fill="#127a3f"/>`;  // notch on the right
   parts += t((X(8) + X(14)) / 2, Y(13.5) + 4, '74AHCT125', 'tname', 'text-anchor="middle"');
@@ -274,7 +276,7 @@ function draw() {
   teensyBot.forEach((n, i) => lab += t(X(i + 1), Y(10) - 12, n, 'pin', 'text-anchor="middle"'));
   imuTop.forEach((n, i) => lab += t(X(17 + i), Y(2) + 20, n, 'pin', 'text-anchor="middle"'));
   imuBot.forEach((n, i) => lab += t(X(17 + i), Y(7) - 12, n, 'pin', 'text-anchor="middle"'));
-  ['OUT','GND','VIN'].forEach((n, i) => lab += t(X(18 + i), Y(13) + 20, n, 'pin', 'text-anchor="middle"'));
+  ['OUT','GND','VIN'].forEach((n, i) => lab += t(X(18 + i), Y(15) + 20, n, 'pin', 'text-anchor="middle"'));
   chipTop.forEach((n, i) => lab += t(X(8 + i), Y(12) - 10, n, 'pin', 'text-anchor="middle"'));
   chipBot.forEach((n, i) => lab += t(X(8 + i), Y(15) + 20, n, 'pin', 'text-anchor="middle"'));
   sensor.forEach(([h, n]) => lab += t(X(h[0]) - sg() * 12, Y(h[1]) + 4, n, 'pin', `text-anchor="${back ? 'start' : 'end'}"`));
