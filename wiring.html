@@ -230,7 +230,7 @@
           <text class="tr" x="747" y="580" text-anchor="middle">5 V</text>
           <line class="w" x1="782" y1="610" x2="798" y2="610" marker-end="url(#a)"/>
           <rect class="box" x="800" y="590" width="210" height="55" rx="4"/>
-          <text class="t" x="905" y="613" text-anchor="middle">LED strip · 11 × WS2812</text>
+          <text class="t" x="905" y="613" text-anchor="middle">LED strip · 14 × WS2812</text>
           <text class="s" x="905" y="632" text-anchor="middle">GRB · 800 kHz</text>
           <line class="wr" x1="1010" y1="617" x2="1030" y2="617"/>
           <rect class="pill-r" x="1030" y="606" width="46" height="22" rx="11"/>
@@ -390,7 +390,7 @@
       <h2 id="ledstrip">LED strip and level shifter</h2>
       <div class="prose">
         <p>The strip has three wires. <b>+5V</b> and <b>GND</b> go straight to the rails; only <b>DIN</b> carries data, and only that wire goes through the 74AHCT125, which lifts Teensy pin 6 from 3.3 V to 5 V. Go by the printing next to the strip's pads, not by wire colour.</p>
-        <p>The LED next to DIN is LED 1. Mount the strip with DIN towards the spin centre, so LED 11 is the outer one: in both patterns it is the heading marker (magenta or blue between 37° and 67°), which replaces the separate RGB status LED of earlier plans.</p>
+        <p>The LED next to DIN is LED 1. Mount the strip with DIN towards the spin centre, so LED 14 is the outer one: in both patterns it is the heading marker (magenta or blue between 37° and 67°), which replaces the separate RGB status LED of earlier plans. The patterns are drawn on LEDs 1 to 10; LEDs 11 to 13 show the pattern's background colour.</p>
       </div>
       <figure>
       <div class="sheet">
@@ -450,7 +450,7 @@
           <text class="lab" x="390" y="346" text-anchor="middle">top view · notch up · DIL-14 across the breadboard gap</text>
         </svg>
       </div>
-      <figcaption>Pin 1 is next to the notch or dot. Only converter 1 (pins 1 to 3) is used; the unused inputs and enables go to GND and the unused outputs stay open.</figcaption>
+      <figcaption>Pin 1 is next to the notch or dot. Only converter 1 (pins 1 to 3) is used, as on the perfboard; the unused inputs and enables go to GND and the unused outputs stay open.</figcaption>
       </figure>
       <div class="table-wrap">
       <table>
@@ -463,7 +463,7 @@
         </tbody>
       </table>
     </div>
-      <p class="minor">On USB power everything runs through the Teensy's USB fuse, about 500 mA. The 11 LEDs draw up to about 300 mA in these patterns; if the strip flickers or the Teensy resets on the bench, test on battery power through the regulator. At rest the strip shows one fixed column of the pattern; it only rotates while the robot spins.</p>
+      <p class="minor">On USB power everything runs through the Teensy's USB fuse, about 500 mA. The 14 LEDs draw up to about 400 mA in these patterns; if the strip flickers or the Teensy resets on the bench, test on battery power through the regulator. At rest the strip shows one fixed column of the pattern; it only rotates while the robot spins.</p>
     </section>
 
     <section aria-labelledby="checks">

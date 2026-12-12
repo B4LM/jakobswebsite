@@ -72,9 +72,9 @@
           <li><b>Screw terminals with 5.0 mm pitch,</b> pins two holes apart. 3.5 mm terminals do not fit the grid.</li>
           <li><b>Teensy orientation:</b> USB at the left edge, so the top row reads VIN, GND, 3V3, 23 … 13 and the bottom row GND, 0 … 12. Compare with the labels on the Teensy's underside. Wire 15 joins its two GND pins (B15 to A09) on the board, so the HC-12's ground (wire 4) reaches the rail without relying on the Teensy.</li>
           <li><b>Regulator:</b> three pins at R04, S04 and T04 in the order VOUT, GND, VIN from left to right, the module standing 5 holes tall above them up to row 08. VOUT and VIN are joined to row 06 by bare bridges (R04–R06, T04–T06), where the 5 V and battery paths start; GND sits on the column S bridge. Keep the solder of R05 and T05 away from S05 (GND). Check the labels on the module before soldering.</li>
-          <li><b>Chip turned round:</b> notch to the right, so pin 1 is at N07 (top right), pin 7 (GND) at H07 is bridged up to the rail and pin 14 (5 V) is at N04 (bottom right). Buffer 2 drives the strip; the unused buffers 1, 3 and 4 have their inputs and enables tied to GND.</li>
+          <li><b>Chip turned round:</b> notch to the right, so pin 1 is at N07 (top right), pin 7 (GND) at H07 is bridged up to the rail and pin 14 (5 V) is at N04 (bottom right). Buffer 1 drives the strip: Teensy pin 6 into pin 2 (M07, wire 6), pin 3 (L07) out to R4 (wire 16). Its enable, pin 1 (N07), is bridged to the rail; the unused buffers 2, 3 and 4 have their inputs and enables tied to GND, pin 6 (I07) stays open. Buffer 2 did not drive the strip on the built board, buffer 1 does.</li>
           <li><b>HC-12 on Serial5:</b> the HC-12 now uses pins 21 (RX5) and 20 (TX5), so its wires go straight up to J9 and J10, and pins 16 and 17 (Serial4) are free for the distance sensor. The firmware needs <code>ROS_LINK_SERIAL Serial5</code> to match; on the breadboard move the HC-12 wires from 16/17 to 21/20.</li>
-          <li><b>Close neighbours:</b> keep the solder of H06 (LED data) away from H07 (chip GND), and T03 (GND to H1) away from T02 (SBUS).</li>
+          <li><b>Close neighbours:</b> keep the solder of H06 (LED data) away from H07 (chip GND), of M07 and L07 (LED data) away from N07 and K07 (GND), and T03 (GND to H1) away from T02 (SBUS).</li>
           <li><b>IMU:</b> its pins go into Q17–V17 and Q12–V12, with VIN at Q12 (bottom left, seen from the parts side). The pin rows are 5 rows apart (4 empty rows between them), and row 18 stays free. Check the printed pin names on your board before soldering the headers.</li>
         </ul>
       </div>
@@ -130,7 +130,7 @@
           <li><b>Components,</b> lowest first: R4 (330 Ω) lying flat from C06 to G06, the DIP socket with the notch to the right, the two Teensy headers, the IMU headers (Q17–V17 and Q12–V12), the regulator pins (R04–T04), H1 (W01–W04), then the screw terminals with their openings facing outwards. Many bridges start at a component pin, so the pins have to be in their holes before any bridge fills a hole with solder.</li>
           <li><b>GND rail:</b> bare tinned wire along row 08 from A08 to the battery terminal at W08, on the solder side. No component pins sit in this row.</li>
           <li><b>Bare bridges</b> (silver): neighbouring holes joined with a blob of solder over both pads; the longer runs, column P (5 V), column S (GND) and the GND ties under the chip, with bare wire or a cut-off resistor leg soldered at every pad.</li>
-          <li><b>Insulated wires</b> 1–11 and 15 from the list (12–14 are for the distance sensor later). Lay each one flat along its drawn route, bent at right angles, so the bundles stay tidy; they may cross the GND rail and bridges, which is fine because they are insulated. Strip 2–3 mm at each end.</li>
+          <li><b>Insulated wires</b> 1–11, 15 and 16 from the list (12–14 are for the distance sensor later). Lay each one flat along its drawn route, bent at right angles, so the bundles stay tidy; they may cross the GND rail and bridges, which is fine because they are insulated. Strip 2–3 mm at each end.</li>
           <li><b>Check</b> without Teensy and chip: 5 V (column P) to the GND rail must not beep, nor VBAT (T06) to GND.</li>
           <li><b>Power up</b> through the smoke stopper into J1: about 5.0 V at the Teensy's VIN hole (A15) and at chip pin 14 (N04). Then insert the chip (notch right) and the Teensy.</li>
         </ol>
@@ -163,7 +163,7 @@ const wires = [
   [[[8,4],[8,6.5],[20,6.5],[20,7]],'i2c','Teensy 19 (SCL)','IMU SCL'],
   [[[4,1],[4,3],[2,3],[2,4]],'gnd','J9 HC-12 GND','Teensy GND (top row)'],
   [[[8,1],[8,3],[7,3],[7,4]],'uart','J10 HC-12 RXD','Teensy 20 (TX5)'],
-  [[[8,10],[10,12]],'led','Teensy 6','Chip pin 5 (2A)'],
+  [[[8,10],[8,10.5],[13,10.5],[13,12]],'led','Teensy 6','Chip pin 2 (1A)'],
   [[[6,10],[6,16],[7,16],[7,17]],'dshot','Teensy 4','J2 ESC 1 signal'],
   [[[10,10],[10,9.5],[14.5,9.5],[14.5,16.5],[13,16.5],[13,17]],'dshot','Teensy 8','J3 ESC 2 signal'],
   [[[12,4],[12,4.5],[24.5,4.5],[24.5,18.5],[20,18.5],[20,17]],'sbus','Teensy 15 (RX3)','J5 receiver SBUS'],
@@ -172,7 +172,8 @@ const wires = [
   [[[10,4],[10,5.5],[23.5,5.5],[23.5,17],[23,17]],'uart','Teensy 17 (TX4)','H1 sensor RX',true],
   [[[11,4],[11,5],[24,5],[24,18],[23,18]],'uart','Teensy 16 (RX4)','H1 sensor TX',true],
   [[[16,14],[23,14],[23,15]],'v5','5 V column P','H1 sensor 5V',true],
-  [[[2,4],[2,9],[1,9],[1,10]],'gnd','Teensy GND (top row)','Teensy GND (bottom row)'],  // added: the two GND pins were not connected on the built board
+  [[[2,4],[2,9],[1,9],[1,10]],'gnd','Teensy GND (top row)','Teensy GND (bottom row)'],
+  [[[12,12],[12,12.5],[9,12.5],[9,13]],'led','Chip pin 3 (1Y)','R4 (bridge I06 to G06)'],  // added: the two GND pins were not connected on the built board
 ];
 // bare bridges on the solder side, along the hole grid: holes joined in order
 const bridges = [
@@ -180,12 +181,12 @@ const bridges = [
   [[6,1],[6,2],[6,3],[6,4]],
   [[1,10],[1,11]],
   [[8,12],[8,11]],
-  [[13,12],[13,11]],
+  [[10,12],[10,11]],  // pin 5 (2A, unused) to the rail
   [[14,12],[14,11]],
   [[11,11],[11,12],[11,13],[11,14]],
   [[9,15],[10,15],[10,14],[11,14],[12,14],[13,14],[13,15]],
   [[12,14],[12,15]],
-  [[9,12],[9,13],[8,13],[7,13]],
+  [[9,13],[8,13],[7,13]],
   [[3,13],[3,14],[3,15],[3,16],[3,17]],
   [[5,11],[5,12],[5,13],[5,14],[5,15],[5,16],[5,17]],
   [[9,15],[9,16],[9,17]],
