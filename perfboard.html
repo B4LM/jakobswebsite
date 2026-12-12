@@ -53,6 +53,34 @@
       <p class="lede">Teensy 4.0, 5 V regulator and level shifter on the 5 × 7 cm board (24 × 18 holes, 2.54 mm). Receiver, HC-12, IMU, ESCs, LED strip and battery connect through screw terminals, so they can sit where the robot needs them. A test board before a KiCad design.</p>
     </div>
 
+    <section aria-labelledby="rework">
+      <h2 id="rework">Changes to the built board</h2>
+      <div class="prose">
+        <p>Three fixes found while testing the first build, December 2026. The layout below already includes them; this list is what has to change on a board soldered from the earlier plan. All work on the solder side with the battery unplugged.</p>
+        <ol>
+          <li><b>Regulator pins on row 04 instead of 06</b> (done). The pin header sat two rows too low, so only GND (S04 on the column S bridge) was connected and the board got no 5 V.
+            <ul>
+              <li>Add bare bridges <b>R04–R05–R06</b> (VOUT to the 5 V column) and <b>T04–T05–T06</b> (VIN to the battery +).</li>
+              <li>Check: R04 ↔ R06 and T04 ↔ T06 beep; R05 and T05 do not beep to S05 (GND).</li>
+            </ul></li>
+          <li><b>Wire 15: Teensy GND to Teensy GND</b> (done). The two Teensy GND pins did not beep to each other, so the HC-12's ground (D18, wire 4 to B15) never reached the rail.
+            <ul>
+              <li>Insulated wire <b>B15 → B10 → A10 → A09</b>.</li>
+              <li>Check: B15 ↔ A09 and D18 ↔ W08 beep.</li>
+            </ul></li>
+          <li><b>Level shifter on buffer 1 instead of buffer 2</b> (to do). The strip stayed dark through buffer 2 with two different 74AHCT125 chips; through buffer 1 (pin 2 in, pin 3 out, as on the breadboard) it works.
+            <ul>
+              <li>Remove the bridge <b>M07–M08</b> (it tied pin 2 to GND).</li>
+              <li>Break the link <b>I07–I06</b>; keep I06–H06–G06 to R4. Pin 6 (I07) stays open.</li>
+              <li>Unsolder wire 6 at <b>J07</b> and solder it to <b>M07</b> (chip pin 2), so it runs H09 → M07.</li>
+              <li>Add wire 16: <b>L07 → I06</b> (chip pin 3 to R4).</li>
+              <li>Add a bridge <b>J07–J08</b> (pin 5, now unused, to the rail).</li>
+              <li>Check: H09 ↔ M07, L07 ↔ G06, J07 ↔ W08 and N07 ↔ W08 beep; M07, L07 and I07 do not beep to W08, I07 not to G06, M07 not to N07, L07 not to K07.</li>
+            </ul></li>
+        </ol>
+      </div>
+    </section>
+
     <section aria-labelledby="layout">
       <h2 id="layout">Layout</h2>
       <div class="prose"><p>Hole names as printed on the board: columns A–X from left to right and rows 01–18 from bottom to top, read on the parts side. The parts side shows the components; switch to the solder side to see the wires, rails and bridges as they look with the board turned over. The GND rail runs along row 08 from A to W. 5 V has no rail: it runs from the regulator down column P to J5 and the chip, along the bottom edge to J4 (wire 10) and up the left edge to the Teensy's VIN (wire 11). Insulated wires are drawn along the route they should take, at right angles between the holes; none of them crosses another.</p></div>
