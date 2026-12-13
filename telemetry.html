@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Live telemetry · LetItRip_ROS</title>
+  <meta name="description" content="Live dashboard for the LetItRip meltybrain: spin speed, motor rpm, radio link and control state, streamed from the ROS bridge on the laptop.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <style>
+  /* chart series: blue / orange stays apart for colour-blind readers, ESC 2 is also dashed */
+  :root { --s1: #1d68a8; --s2: #c2620a; --crit: #b8361f; --crit-bg: #fbe9e5; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --s1: #4f9fe0; --s2: #d97f30; --crit: #ff7b5e; --crit-bg: #3a1d17; } }
+  :root[data-theme="dark"] { --s1: #4f9fe0; --s2: #d97f30; --crit: #ff7b5e; --crit-bg: #3a1d17; }
+
+  .tl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  .tl-conn { display: inline-flex; align-items: center; gap: 8px; font: 600 15px var(--sans); margin-right: auto; }
+  .tl-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+  .tl-conn[data-state="live"] .tl-dot { background: var(--ok); box-shadow: 0 0 0 4px var(--ok-bg); }
+  .tl-conn[data-state="stale"] .tl-dot, .tl-conn[data-state="waiting"] .tl-dot { background: var(--rail); }
+  .tl-conn[data-state="demo"] .tl-dot { background: var(--s1); }
+  .tl-conn small { font: 400 13px var(--mono); color: var(--muted); }
+  .tl-bar label { font: 500 12px var(--mono); color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
+  .tl-bar input { font: 400 13px var(--mono); color: var(--fg); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 5px 8px; width: 210px; }
+  .tl-bar button { font: 500 13px var(--sans); color: var(--fg); background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 5px 12px; cursor: pointer; }
+  .tl-bar button:hover { border-color: var(--accent); }
+  .tl-bar button[aria-pressed="true"] { background: var(--panel-strong); border-color: var(--fg); }
+  .tl-demo-note { width: 100%; font-size: 14px; color: var(--muted); }
+  .tl-demo-note[hidden] { display: none; }
+  .tl-demo-note b { color: var(--fg); }
+
+  .tl-tiles { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 860px) { .tl-tiles { grid-template-columns: repeat(2, 1fr); } .tl-tile.hero { grid-column: 1 / -1; } }
+  .tl-tile { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; display: grid; gap: 2px; align-content: start; min-width: 0; }
+  .tl-tile .k { font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .tl-tile .v { font: 600 34px/1.1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+  .tl-tile.hero .v { font-size: 52px; }
+  .tl-tile .v small { font: 500 15px var(--sans); color: var(--muted); margin-left: 4px; }
+  .tl-tile .sub { font: 400 13px var(--mono); color: var(--muted); }
+  .key { width: 18px; height: 0; border-top: 2px solid; flex: none; }
+  .key.s1 { border-color: var(--s1); }
+  .key.s2 { border-color: var(--s2); border-top-style: dashed; }
+
+  .tl-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  @media (max-width: 860px) { .tl-grid { grid-template-columns: minmax(0, 1fr); } }
+  .tl-card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+  .tl-card header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+  .tl-card header p { font-size: 13px; color: var(--muted); }
+  .legend { display: flex; gap: 16px; font-size: 13px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: 220px; overflow: visible; touch-action: pan-y; }
+  .chart .grid line { stroke: var(--border); stroke-width: 1; }
+  .chart .axis text { font: 400 11px var(--mono); fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .chart .series { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .series.s1 { stroke: var(--s1); }
+  .chart .series.s2 { stroke: var(--s2); stroke-dasharray: 6 4; }
+  .chart .endlabel { font: 500 12px var(--sans); fill: var(--fg); }
+  .chart .cross { stroke: var(--muted); stroke-width: 1; }
+  .chart .dot { stroke: var(--panel); stroke-width: 2; }
+  .chart .empty { font: 400 13px var(--sans); fill: var(--muted); }
+  .tip { position: absolute; top: 0; pointer-events: none; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; box-shadow: 0 4px 16px rgb(0 0 0 / .12); font-size: 13px; display: grid; gap: 3px; min-width: 130px; }
+  .tip[hidden] { display: none; }
+  .tip .t { font: 400 12px var(--mono); color: var(--muted); }
+  .tip .row { display: flex; align-items: center; gap: 8px; }
+  .tip .row b { font: 600 14px var(--mono); font-variant-numeric: tabular-nums; }
+  .tip .row span { color: var(--muted); }
+
+  .chips { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+  .chip { display: grid; grid-template-columns: 22px 1fr; gap: 0 8px; align-items: center; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; }
+  .chip .ic { grid-row: span 2; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 700 13px var(--sans); background: var(--panel-strong); color: var(--muted); }
+  .chip .n { font: 500 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .chip .s { font: 600 14px var(--sans); }
+  .chip[data-level="ok"] .ic { background: var(--ok-bg); color: var(--ok); }
+  .chip[data-level="warn"] { border-color: var(--rail); }
+  .chip[data-level="warn"] .ic { background: var(--rail-bg); color: var(--rail); }
+  .chip[data-level="crit"] { border-color: var(--crit); }
+  .chip[data-level="crit"] .ic { background: var(--crit-bg); color: var(--crit); }
+
+  .meters { display: grid; gap: 10px; margin: 0; }
+  .meter { display: grid; grid-template-columns: 120px 1fr 56px; gap: 12px; align-items: center; }
+  .meter dt { font: 500 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .meter dd { margin: 0; }
+  .meter .track { position: relative; height: 10px; background: var(--panel-strong); border-radius: 5px; }
+  .meter .track::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--muted); }
+  .meter .fill { position: absolute; top: 0; bottom: 0; background: var(--fg); opacity: .7; border-radius: 4px; transition: left .15s, width .15s; }
+  .meter .num { font: 500 13px var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+
+  .diag { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px 20px; margin: 0; }
+  .diag div { display: grid; gap: 2px; }
+  .diag dt { font: 500 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .diag dd { margin: 0; font: 500 16px var(--mono); font-variant-numeric: tabular-nums; }
+
+  details.tl-log summary { cursor: pointer; font: 600 15px var(--sans); }
+  details.tl-log[open] summary { margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2 A10 10 0 0 1 20.7 7" fill="none" style="stroke:var(--accent)" stroke-width="4"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>LetItRip_ROS</a>
+      <nav class="site-nav" aria-label="Main">
+        <a href="index.html">Overview</a>
+        <a href="wiring.html">Wiring map</a>
+        <a href="parts.html">Parts list</a>
+        <a href="esc.html">ESC setup</a>
+        <a href="firmware.html">Firmware</a>
+        <a href="perfboard.html">Perfboard</a>
+        <a href="telemetry.html" aria-current="page">Telemetry</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <p class="crumbs"><a href="index.html">LetItRip_ROS</a> / Telemetry</p>
+      <h1>Live telemetry</h1>
+      <p class="lede">What the robot reports back over the HC-12 radio, five times a second: spin speed, motor speed, radio link and who is in control. The page reads it from the ROS bridge running on this laptop.</p>
+    </div>
+
+    <section aria-label="Connection">
+      <div class="tl-bar">
+        <span class="tl-conn" id="conn" data-state="off" role="status" aria-live="polite"><span class="tl-dot"></span><span id="conn-text">Not connected</span> <small id="conn-age"></small></span>
+        <label>Bridge <input id="url" type="text" value="http://127.0.0.1:8765" spellcheck="false" aria-label="Address of the telemetry stream"></label>
+        <button id="btn-connect" type="button">Connect</button>
+        <button id="btn-demo" type="button" aria-pressed="false">Demo data</button>
+        <p class="tl-demo-note" id="demo-note" hidden><b>Demo data:</b> simulated values to show the layout, not from the robot.</p>
+      </div>
+    </section>
+
+    <section aria-label="Key values">
+      <div class="tl-tiles">
+        <div class="tl-tile hero"><span class="k">Spin speed (IMU)</span><span class="v" id="v-rpm">–</span><span class="sub" id="v-rps">&nbsp;</span></div>
+        <div class="tl-tile"><span class="k"><span class="key s1"></span>Motor 1</span><span class="v" id="v-m1">–</span><span class="sub" id="v-esc1">&nbsp;</span></div>
+        <div class="tl-tile"><span class="k"><span class="key s2"></span>Motor 2</span><span class="v" id="v-m2">–</span><span class="sub" id="v-esc2">&nbsp;</span></div>
+        <div class="tl-tile"><span class="k">Radio link</span><span class="v" id="v-link">–</span><span class="sub" id="v-link-sub">&nbsp;</span></div>
+        <div class="tl-tile"><span class="k">Main loop</span><span class="v" id="v-loop">–</span><span class="sub" id="v-loop-sub">&nbsp;</span></div>
+      </div>
+    </section>
+
+    <section aria-label="Charts">
+      <div class="tl-grid">
+        <div class="tl-card">
+          <header><h3>Spin speed</h3><p>rpm from the IMU, last 60 s</p></header>
+          <div class="chart" id="chart-spin"></div>
+        </div>
+        <div class="tl-card">
+          <header><h3>Motor speed</h3>
+            <div class="legend"><span><span class="key s1"></span>Motor 1</span><span><span class="key s2"></span>Motor 2</span></div>
+          </header>
+          <div class="chart" id="chart-motors"></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-state">
+      <h2 id="h-state">State</h2>
+      <ul class="chips" id="chips"></ul>
+    </section>
+
+    <section aria-labelledby="h-inputs">
+      <div class="tl-grid">
+        <div class="tl-card">
+          <header><h3 id="h-inputs">Inputs</h3><p id="inputs-src">as the loop uses them</p></header>
+          <dl class="meters" id="meters-in"></dl>
+        </div>
+        <div class="tl-card">
+          <header><h3>ESC outputs</h3><p>last throttle sent, −999 to 999</p></header>
+          <dl class="meters" id="meters-out"></dl>
+          <dl class="diag">
+            <div><dt>Drive direction</dt><dd id="d-dir">–</dd></div>
+            <div><dt>LED pattern</dt><dd id="d-led">–</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-diag">
+      <h2 id="h-diag">Link diagnostics</h2>
+      <dl class="diag">
+        <div><dt>Line number</dt><dd id="d-seq">–</dd></div>
+        <div><dt>Lines received</dt><dd id="d-count">–</dd></div>
+        <div><dt>Bad at robot</dt><dd id="d-badrobot">–</dd></div>
+        <div><dt>Bad at laptop</dt><dd id="d-badlaptop">–</dd></div>
+        <div><dt>Longest loop</dt><dd id="d-loopmax">–</dd></div>
+        <div><dt>Battery</dt><dd>not measured yet</dd></div>
+      </dl>
+      <details class="tl-log">
+        <summary>Last 20 lines as a table</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time</th><th>Line</th><th>Spin rpm</th><th>Motor 1 rpm</th><th>Motor 2 rpm</th><th>Throttle</th><th>Control</th><th>Link</th></tr></thead>
+            <tbody id="log"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section aria-labelledby="h-run">
+      <h2 id="h-run">How to start it</h2>
+      <div class="prose">
+        <p>The robot only answers when the bridge talks to it, so the bridge has to run even when you drive with the transmitter. On the laptop:</p>
+        <pre class="table-wrap" style="margin:0;padding:12px 14px;font:13px/1.6 var(--mono);white-space:pre-wrap">conda deactivate
+source /opt/ros/jazzy/setup.bash
+source ~/robofetz_as/install/setup.bash
+ros2 launch letitrip_bringup radio_bridge.launch.py serial_port:=/dev/ttyUSB0</pre>
+        <ul>
+          <li>The launch file also starts <code>telemetry_web_node</code>, which serves the stream on <code>http://127.0.0.1:8765/events</code>. It only listens on this laptop; nothing goes to the internet. <code>web:=false</code> turns it off.</li>
+          <li><b>Browser:</b> Chrome or Firefox. Chrome asks once whether this page may access apps on your device; allow it. Safari blocks the connection from a https page to the laptop.</li>
+          <li><b>In ROS</b> the same data is on <code>letitrip/telemetry</code> (all values as JSON), <code>letitrip/rpm</code>, <code>letitrip/motor1/rpm</code>, <code>letitrip/motor2/rpm</code> and <code>letitrip/link_quality</code>. Record with <code>ros2 bag record -e '/letitrip/.*'</code>; a replayed bag shows up on this page too.</li>
+          <li><b>Motor rpm</b> is eRPM divided by 7 pole pairs (D3530, 14 magnets), set by the bridge parameter <code>motor_pole_pairs</code>.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>LetItRip_ROS · build notes by Jakob</span>
+      <span>Updated 13 Dec 2026</span>
+    </div>
+  </footer>
+  <script src="assets/js/telemetry.js"></script>
+</body>
+</html>

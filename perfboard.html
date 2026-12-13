@@ -42,6 +42,7 @@
         <a href="esc.html">ESC setup</a>
         <a href="firmware.html">Firmware</a>
         <a href="perfboard.html" aria-current="page">Perfboard</a>
+        <a href="telemetry.html">Telemetry</a>
       </nav>
     </div>
   </header>
@@ -133,7 +134,7 @@
           </tbody>
         </table>
       </div>
-      <div class="prose"><p><b>In the robot:</b> the firmware measures the spin on the IMU's Y axis, so the Y arrow printed on the IMU must point straight towards or away from the spin centre. Mount the perfboard accordingly, measure the distance from the IMU chip to the centre and set <code>IMU_RADIUS</code> in <code>src/main.cpp</code> (0.035 m on the built robot).</p></div>
+      <div class="prose"><p><b>In the robot:</b> the firmware measures the spin on one IMU axis, which must point straight towards or away from the spin centre. On the built robot that is X (Z points up), set with <code>IMU_REG_RADIAL</code> in <code>src/main.cpp</code>; with the wrong axis the projection only flickers on while the robot speeds up. Mount the perfboard accordingly, measure the distance from the IMU chip to the centre and set <code>IMU_RADIUS</code> in <code>src/main.cpp</code> (0.035 m on the built robot).</p></div>
     </section>
 
     <section aria-labelledby="sensor">
