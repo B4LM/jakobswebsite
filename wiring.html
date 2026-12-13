@@ -194,7 +194,7 @@
           <rect class="box" x="800" y="180" width="210" height="95" rx="4"/>
           <text class="t" x="905" y="208" text-anchor="middle">H3LIS331 accelerometer</text>
           <text class="s" x="905" y="228" text-anchor="middle">I2C · ±400 g range</text>
-          <text class="s" x="905" y="247" text-anchor="middle">4 cm from spin centre</text>
+          <text class="s" x="905" y="247" text-anchor="middle">3.5 cm from spin centre</text>
 
           <!-- SBUS receiver -->
           <line class="w" x1="800" y1="320" x2="692" y2="320" marker-end="url(#a)"/>
@@ -473,7 +473,7 @@
       <li>If an ESC has its own 5 V output (BEC), use either that or the separate regulator for the 5 V rail, not both.</li>
       <li>Solder the 470 µF capacitor (at least 35 V, low ESR) across VBAT as close to the ESCs as possible, with the stripe (minus) on GND. It absorbs the voltage spikes the ESCs cause.</li>
       <li>Wire the 74AHCT125 (DIL-14): pin 14 to 5 V, pin 7 to GND, pin 1 (1OE) to GND, pin 2 (1A) from Teensy pin 6, pin 3 (1Y) through 330 Ω to the strip DIN. Tie the unused inputs (pins 5, 9, 12) and enable pins (4, 10, 13) to GND.</li>
-      <li>Mount the accelerometer 4 cm from the spin centre, or change <code>IMU_RADIUS</code> in <code>src/main.cpp</code> to match.</li>
+      <li>The accelerometer sits 3.5 cm from the spin centre (<code>IMU_RADIUS = 0.035</code> in <code>src/main.cpp</code>); change it if the IMU moves.</li>
       <li>Set up the RP2 before wiring it: update the Pocket and the RP2 to the same ExpressLRS 3.x version (3.3 or newer, EU LBT on both) and bind them. Then, with the RP2 powered and bound, open <i>Tools → ExpressLRS → Other Devices → RP2</i> on the Pocket (or the RP2 web page) and set <b>Protocol</b> to <b>SBUS</b> (try Inverted SBUS if the Teensy sees no frames). This setting is stored on the receiver; the Pocket's <i>Model → Internal RF</i> stays on CRSF. Also set the packet rate to a <b>Full Res</b> mode so channel 5 (melty tune) stays analog, and failsafe to <b>No Pulses</b> so the 1 s receiver watchdog stops the robot.</li>
       <li>Power the RP2 from the 5 V rail. Its signal is 3.3 V, so it goes straight to pin 15 without a level shifter.</li>
       <li>Measure the stick and switch values once with <code>RECEIVER_DEBUG</code>. ELRS sends about 172 / 992 / 1811 instead of the FlySky values 240 / 1022 / 1807 in <code>src/main.cpp</code>, and the switches are compared against exact values.</li>
